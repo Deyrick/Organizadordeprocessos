@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Organizador de processos</title>
+<meta name="claude:search" content="Organizador de processos judiciais e administrativos. A pessoa escolhe uma pasta de PDFs; a página lê os arquivos no próprio computador, agrupa as peças por número de processo, identifica tipo e data de cada peça e cataloga leis, súmulas e temas citados, com links. Gera um zip organizado com índice clicável. Visual de ficha técnica branca, fio preto e verde-garrafa.">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme]{color-scheme:light;--bg:#fff;--ink:#111;--mut:#555;--line:#111;--soft:#eef2ef;--g:#0f4d34;--acc:#c2410c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;min-height:46px;padding:0 20px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-weight:600;cursor:pointer}
+button.pri{background:var(--g);color:#fff;border-color:var(--g)}button:disabled{opacity:.5;cursor:default}
+a{color:var(--g);text-decoration:none}a:hover{text-decoration:underline}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.w{max-width:1100px;margin:0 auto;padding:0 20px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #cfd6d1;vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--g);color:#fff}header .w{padding-block:20px}header h1{font-size:clamp(24px,4vw,34px)}header p{margin:4px 0 0;opacity:.85;font-size:15px}
+#ini{border:1.5px solid var(--line);margin-top:24px;padding:34px 20px;text-align:center;background:var(--soft)}
+#ini.over{border-color:var(--g);background:#dcebe2}
+#ini.mini{display:flex;align-items:center;gap:14px;flex-wrap:wrap;text-align:left;padding:14px 18px}#ini.mini>b{font-size:19px;margin:0}#ini.mini p{margin:0;flex:1;max-width:none}
+#ini>b{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:24px;display:block;margin-bottom:6px}
+.st3{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));border:1.5px solid var(--line);background:#fff;text-align:left;counter-reset:s}
+.st3 li{padding:16px;border-right:1.5px solid var(--line);font-size:14px;color:var(--mut);counter-increment:s}.st3 li:last-child{border-right:0}
+.st3 li b{display:block;color:var(--ink);font:600 16px "Inter Tight",Inter,system-ui,sans-serif;margin-bottom:4px}.st3 li b::before{content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;background:var(--g);color:#fff;margin-right:8px;font-size:13px}#ini p{margin:0 auto 18px;color:var(--mut);max-width:60ch;font-size:15px}
+</style>
+<header><div class="w hd"><div><h1>Organizador de processos</h1><p>Organiza peças, cataloga referências e abre a página citada. Tudo no computador, sem gastar crédito.</p></div></div></header>
+<main class="w">
+<div id="ini"><b>Escolha a pasta dos processos</b><p id="iniP">Também dá para arrastar a pasta até aqui.</p><button class="pri" id="bD">Escolher pasta</button><input type="file" id="fd" webkitdirectory multiple hidden>
+<ol class="st3"><li><b>Escolher a pasta</b>PDFs soltos ou em subpastas, do jeito que estão no computador.</li><li><b>Leitura aqui mesmo</b>Número do processo, tipo e data de cada peça, leis e súmulas citadas. Nada sai do computador.</li><li><b>Consultar e baixar</b>Busque no texto de todos os PDFs, abra a peça na página citada e baixe tudo organizado.</li></ol></div>
+
+<style>
+#pg{display:none;border:1.5px solid var(--line);border-top:0;padding:16px 18px}
+.pm{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
+.pm b{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:18px;display:block}.pm span{color:var(--mut);font-size:14px}
+.big{font:700 clamp(36px,6vw,52px)/.9 "Inter Tight",Inter,system-ui,sans-serif;color:var(--g);font-variant-numeric:tabular-nums}.big small{font-size:18px}
+.rg{position:relative;height:24px;margin-top:10px;border:1.5px solid var(--line);background:#f3f5f4;overflow:hidden}
+.rg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(17,17,17,.25) calc(10% - 1px) 10%)}
+.rg i{position:absolute;inset:0 auto 0 0;width:0;background:repeating-linear-gradient(-45deg,#0f4d34 0 10px,#13603f 10px 20px);background-size:28px 28px;animation:mv 1s linear infinite;transition:width .3s;border-right:3px solid var(--acc)}
+.rg.ok i{animation:none;background:var(--g);border-right:0}@keyframes mv{to{background-position:28px 0}}
+</style>
+<div id="pg"><div class="pm"><div><b id="pT"></b><span id="pS"></span></div><div class="big"><span id="pN">0</span><small>%</small></div></div><div class="rg" id="pR"><i id="pF"></i></div></div>
+
+<style>
+#res{display:none;margin-top:22px}
+.tb{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;border-bottom:1.5px solid var(--line);padding-bottom:12px;margin-bottom:18px;position:sticky;top:0;background:#fff;z-index:5;padding-top:10px}
+.tabs{display:flex;flex-wrap:wrap}.tabs button{border-right-width:0;font-size:15px}.tabs button:last-child{border-right-width:1.5px}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab h3{font-size:17px;color:var(--g);margin:0 0 10px}.sm{font-size:14px;color:var(--mut)}
+input[type=search]{width:100%;min-height:46px;padding:0 12px;border:1.5px solid var(--line);font:inherit;font-size:16px;margin-bottom:12px}
+.dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;margin-top:22px}
+.br{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin-bottom:6px}.br i{display:block;height:16px;background:var(--g)}.br.o i{background:var(--acc)}.br span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.anos{display:flex;align-items:flex-end;gap:10px;height:150px;border-bottom:1.5px solid var(--line);overflow-x:auto}.anos div{flex:0 1 72px;min-width:34px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px;height:100%}.anos i{display:block;width:100%;background:var(--g)}.anos b{font-size:12px;margin-bottom:2px}.anos span{color:var(--mut);margin-top:4px}
+.trl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;margin:6px 0}.trl span{font-size:11.5px;line-height:1.2;padding:6px 6px 5px;background:#eef2ef;color:#8a948e;border-top:4px solid #cfd6d1;min-height:40px}.trl span.ok{border-top-color:var(--g);color:var(--ink);background:#e3eee8}.trl span.on{border-top-color:var(--acc);background:#fff;color:var(--ink);font-weight:700;outline:1.5px solid var(--acc)}
+.trl.mini{gap:2px;margin:4px 0 0}.trl.mini span{min-height:0;padding:0;height:7px;border-top-width:7px}
+.fl2{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 12px;align-items:center;margin-bottom:8px;font-size:14px}.fl2 button{all:unset;cursor:pointer;font-weight:600}.fl2 button:hover{text-decoration:underline}.fl2 small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.vl{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px;margin-bottom:7px}.vl i{display:block;height:18px;background:linear-gradient(90deg,var(--g),#1f7a52)}.vl span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.vl button{all:unset;cursor:pointer;font-weight:600}
+.al{border:1.5px solid var(--acc);margin-top:22px}.al h3{background:var(--acc);color:#fff!important;padding:8px 14px;margin:0!important}.al div{padding:9px 14px;border-top:1px solid #f0c9b3;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}.al div p{margin:0;flex:1 1 300px;color:var(--mut)}
+.cls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}.cl{border:1.5px solid var(--line)}.cl h3{background:var(--g);color:#fff!important;padding:12px 14px;margin:0!important;font-size:17px}.cl .cv{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #cfd6d1;font-size:13px;color:var(--mut)}.cl .cv b{display:block;font:700 20px "Inter Tight",Inter,sans-serif;color:var(--ink)}.cl .cp{padding:8px 14px;border-bottom:1px solid #eef2ef}.cl .cp button{all:unset;cursor:pointer;font-weight:600;font-size:14px}.cl .cp small{color:var(--mut);font-size:12px;margin-left:6px}
+.mt{border-collapse:separate;border-spacing:3px;font-size:13px}.mt th{font-weight:600;color:var(--ink);font-size:12px;vertical-align:bottom;padding:4px}.mt th.v{height:150px;white-space:nowrap;padding:0}.mt th.v div{transform:rotate(-55deg);transform-origin:left bottom;width:22px;translate:12px -4px}.mt td{padding:0;border:0}.mt td.n{padding:4px 10px 4px 0;white-space:nowrap;font-weight:600}.mt td.n small{display:block;font-weight:400;color:var(--mut)}.mt button.q{all:unset;cursor:pointer;display:grid;place-items:center;width:30px;height:30px;font-size:12px;font-weight:700;color:#fff}.mt span.q0{display:block;width:30px;height:30px;background:#f3f5f4}
+.tsc{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--g);padding:3px 8px;margin:0 6px 6px 0;font-size:13px;font-weight:600;color:var(--g)}
+.vbx{display:flex;gap:20px;flex-wrap:wrap;align-items:baseline}.vbx b{font:700 28px "Inter Tight",Inter,sans-serif;color:var(--g)}
+@media print{header,#ini,#pg,.tb,.lp,.prt{display:none!important}.emclaude #bPr{display:none}
+.pl2{display:block}.dp{border:0}#res{margin:0}.tab{display:block!important}.tab:not(#t-procs){display:none!important}}
+.pl2{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px}@media(max-width:760px){.pl2{grid-template-columns:1fr}}
+.lp button{display:block;width:100%;text-align:left;border-bottom-width:0;font-weight:400;padding:10px 12px;min-height:0}.lp button:last-child{border-bottom-width:1.5px}.lp button.on{background:var(--soft);box-shadow:inset 4px 0 var(--g)}.bd{font-style:normal;font-size:11px;font-weight:600;padding:1px 6px;background:var(--g);color:#fff;margin-right:4px}.bd.ad{background:var(--acc)}
+.lp button b{display:block;font-size:15px}.lp button span{font-size:13px;color:var(--mut)}
+.dp{border:1.5px solid var(--line);min-height:300px}.dp .c{background:var(--g);color:#fff;padding:16px 18px}.dp .c h2{font-size:24px;margin-top:2px}.dp .c small{opacity:.85}.ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border-bottom:1.5px solid var(--line)}.ks div{padding:10px 14px;border-right:1px solid #cfd6d1;font-size:12px;color:var(--mut)}.ks div:last-child{border-right:0}.ks b{display:block;font:700 18px "Inter Tight",Inter,sans-serif;color:var(--ink)}
+.dp .s{padding:14px 18px}.dp .s+.s{border-top:1.5px solid var(--line)}
+.tl{border-left:3px solid var(--g);margin-left:6px}.tl div{padding:0 0 12px 16px;position:relative;font-size:15px}.tl div::before{content:"";position:absolute;left:-8.5px;top:8px;width:14px;height:14px;background:#fff;border:3px solid var(--g)}.tl b{color:var(--g);font-size:14px;margin-right:6px}
+.ch{display:inline-block;min-height:30px;padding:0 8px;font-size:13px;margin:0 4px 4px 0;border-width:1px;font-weight:600;color:var(--g)}.ch:hover{background:var(--g);color:#fff;border-color:var(--g)}
+.cg{display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px;margin:0 14px 6px 0;font-size:13px}.cgn{color:var(--mut);margin-right:4px}.pgb{min-width:30px;padding:0 6px;margin:0;text-align:center}
+.rf{border:1.5px solid var(--line);border-bottom:0;padding:12px 14px}.rf:last-child{border-bottom:1.5px solid var(--line)}.rf h4{margin:0;font:600 16px "Inter Tight",Inter,system-ui,sans-serif}.rf h4 a{color:var(--g)}.rf>div{margin-top:4px}.rf .q{font-size:13px;color:var(--mut);margin:2px 0 8px}
+.hit{border-bottom:1px solid #cfd6d1;padding:10px 0}.hit p{margin:4px 0 0;font-size:14px}.hit mark{background:#ffe3cf;color:inherit;padding:0 2px}
+#vw{position:fixed;inset:0;background:rgba(10,20,15,.6);z-index:20;display:grid;place-items:center;padding:16px}#vw[hidden]{display:none}
+.vc{background:#fff;border:1.5px solid var(--line);width:min(980px,100%);height:min(92vh,100%);display:flex;flex-direction:column}
+.vh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-bottom:1.5px solid var(--line)}.vh button{min-height:38px;padding:0 12px;margin-left:6px}.vh b{font-family:"Inter Tight",Inter,system-ui,sans-serif}
+.vb{flex:1;overflow:auto;background:#e9ecea;display:flex;justify-content:center;padding:14px}.vb canvas,.vb img{max-width:100%;height:auto;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.2)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));border:1.5px solid var(--line)}
+.kp div{padding:14px 16px;border-right:1.5px solid var(--line)}.kp b{display:block;font:700 30px/1.1 "Inter Tight",Inter,system-ui,sans-serif;color:var(--g)}.kp span{font-size:13px;color:var(--mut)}
+.bx{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 6px}
+.bx h2{font-size:22px}
+.tag{font-size:12px;border:1px solid #b9c2bd;padding:1px 6px;margin-left:6px;color:var(--mut);white-space:nowrap}
+.warn{border-left:4px solid var(--acc);background:#fdf1ea;padding:10px 14px;margin-top:14px;font-size:14px}
+</style>
+<section id="res">
+<div class="tb"><nav class="tabs" id="tabs"><button data-t="geral" class="on">Visão geral</button><button data-t="clientes">Clientes</button><button data-t="procs">Processos</button><button data-t="teses">Mapa de teses</button><button data-t="refs">Referências</button><button data-t="busca">Busca no texto</button></nav><span style="display:flex;gap:8px;flex-wrap:wrap"><button id="bL">Limpar e começar de novo</button><button class="pri" id="bZ">Baixar pasta organizada (.zip)</button></span></div>
+<div class="tab" id="t-geral"><div class="kp" id="kp"></div><div id="av"></div><div class="dois"><div><h3>Onde está cada processo</h3><div id="gF"></div></div><div><h3>Maior valor em discussão</h3><div id="gV"></div><p class="sm">Valores lidos do texto (valor da causa ou crédito tributário). Confira na peça.</p></div></div><div id="gAl"></div><div class="dois"><div><h3>Peças por tipo</h3><div id="gT"></div></div><div><h3>Normas mais citadas</h3><div id="gR"></div></div></div><div><h3 style="margin-top:22px">Peças por ano</h3><div id="gA" class="anos"></div></div></div>
+<div class="tab" id="t-clientes" hidden><div id="lC" class="cls"></div></div>
+<div class="tab" id="t-teses" hidden><p class="sm" style="margin-top:0">Cada quadrado mostra em quantas páginas a tese aparece naquele processo. Clique para abrir.</p><div id="mT" style="overflow-x:auto"></div></div>
+<div class="tab" id="t-procs" hidden><div class="pl2"><div class="lp"><input id="fP" type="search" placeholder="Filtrar processos…"><div id="lP"></div></div><div id="dP" class="dp"></div></div></div>
+<div class="tab" id="t-refs" hidden><input id="fR" type="search" placeholder="Filtrar normas (ex.: 9.718, súmula, tema)…"><div id="lR"></div></div>
+<div class="tab" id="t-busca" hidden><input id="fB" type="search" placeholder="Buscar em todos os PDFs (ex.: base de cálculo, prescrição, nome de empresa)…"><p id="bS" class="sm"></p><div id="lB"></div></div>
+</section>
+<div id="vw" hidden><div class="vc"><div class="vh"><b id="vT"></b><span><button id="vA">‹</button><span id="vP"></span><button id="vN">›</button><button id="vX">Fechar</button></span></div><div class="vb" id="vB"></div></div></div>
+<div style="height:60px"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+let downloads=null,res=null;
+
+/* ---------- progresso ---------- */
+function prog(t,s,g,ok){$('#pg').style.display='block';$('#pT').textContent=t;$('#pS').textContent=s||'';$('#pN').textContent=Math.round(g*100);$('#pF').style.width=g*100+'%';$('#pR').className='rg'+(ok?' ok':'')}
+
+/* ---------- entrada ---------- */
+const ini=$('#ini');
+$('#bD').onclick=()=>$('#fd').click();
+$('#fd').onchange=e=>{const fs=[...e.target.files].map(f=>({f,cam:f.webkitRelativePath||f.name}));e.target.value='';rodar(fs)};
+ini.ondragover=e=>{e.preventDefault();ini.classList.add('over')};ini.ondragleave=()=>ini.classList.remove('over');
+ini.ondrop=e=>{e.preventDefault();ini.classList.remove('over');const en=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(x=>x&&x.isDirectory);if(en.length)coletar(en).then(rodar)};
+async function coletar(en){const out=[];async function an(e){if(e.isFile){try{out.push({f:await new Promise((r,j)=>e.file(r,j)),cam:e.fullPath.slice(1)})}catch{}}else{const r=e.createReader();let l;do{l=await new Promise((s,j)=>r.readEntries(s,j));for(const x of l)await an(x)}while(l.length)}}for(const e of en)await an(e);return out}
+
+/* ---------- regras de leitura ---------- */
+const RX_CNJ=/\b\d{7}-?\d{2}\.?\d{4}\.?\d\.?\d{2}\.?\d{4}\b/g;
+const RX_PA=/\b\d{5}\.?\d{6}\/\d{4}-?\d{2}\b/g;
+const fmtCNJ=n=>{const d=n.replace(/\D/g,'');return d.length===20?`${d.slice(0,7)}-${d.slice(7,9)}.${d.slice(9,13)}.${d.slice(13,14)}.${d.slice(14,16)}.${d.slice(16)}`:n};
+const fmtPA=n=>{const d=n.replace(/\D/g,'');return d.length===17?`${d.slice(0,5)}.${d.slice(5,11)}/${d.slice(11,15)}-${d.slice(15)}`:n};
+const TIPOS=[['Auto de infração',/auto de infra[cç][aã]o/],['Petição inicial',/peti[cç][aã]o inicial|\bexordial\b/],['Impugnação',/\bimpugna[cç][aã]o\b/],['Manifestação de inconformidade',/manifesta[cç][aã]o de inconformidade/],['Recurso voluntário',/recurso volunt[aá]rio/],['Recurso especial',/recurso especial/],['Recurso extraordinário',/recurso extraordin[aá]rio/],['Embargos de declaração',/embargos de declara[cç][aã]o/],['Apelação',/\bapela[cç][aã]o\b/],['Agravo',/\bagravo\b/],['Contrarrazões',/contrarraz[oõ]es/],['Contestação',/\bcontesta[cç][aã]o\b/],['Acórdão',/\bac[oó]rd[aã]o\b/],['Sentença',/\bsenten[cç]a\b/],['Decisão',/\bdecis[aã]o\b/],['Despacho',/\bdespacho\b/],['Parecer',/\bparecer\b/],['Intimação',/\bintima[cç][aã]o\b/],['Mandado de segurança',/mandado de seguran[cç]a/],['Procuração',/\bprocura[cç][aã]o\b/],['Manifestação',/\bmanifesta[cç][aã]o\b/],['Petição',/\bpeti[cç][aã]o\b/]];
+const MESES={janeiro:1,fevereiro:2,'março':3,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12};
+function datas(t){const out=[];let m;
+  const r1=/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g;while(m=r1.exec(t))out.push([+m[3],+m[2],+m[1]]);
+  const r2=/\b(\d{1,2})º?\s+de\s+(janeiro|fevereiro|mar[cç]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\s+de\s+(\d{4})/gi;while(m=r2.exec(t))out.push([+m[3],MESES[m[2].toLowerCase().replace('ç','ç')]||MESES[m[2].toLowerCase()],+m[1]]);
+  const ano=new Date().getFullYear()+1;return out.filter(([a,me,d])=>a>=1980&&a<=ano&&me>=1&&me<=12&&d>=1&&d<=31).map(([a,me,d])=>`${a}-${String(me).padStart(2,'0')}-${String(d).padStart(2,'0')}`)}
+const PAPEIS=/\b(impetrante|autora?|r[eé]u|recorrente|recorrida?|autuad[ao]|interessad[ao]|contribuinte|apelante|apelad[ao]|agravante|embargante|requerente)\s*:\s*([^\n]{3,90})/i;
+
+/* referências */
+const nn=s=>s.replace(/\./g,'');
+const REFS=[
+  {rx:/\bLei\s+Complementar\s+(?:n[º°o.]*\s*)?([\d.]+)(?:\s*\/\s*|,\s*de\s+[^,;\n]{0,40}?)(\d{2,4})?/gi,f:m=>({nome:`Lei Complementar nº ${m[1]}`+(m[2]?`/${ano4(m[2])}`:''),url:`https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp${nn(m[1])}.htm`})},
+  {rx:/\bDecreto-Lei\s+(?:n[º°o.]*\s*)?([\d.]+)(?:\s*\/\s*(\d{2,4}))?/gi,f:m=>({nome:`Decreto-Lei nº ${m[1]}`+(m[2]?`/${ano4(m[2])}`:''),url:busca(`Decreto-Lei ${m[1]}`)})},
+  {rx:/\bDecreto\s+(?:n[º°o.]*\s*)?([\d.]{3,})(?:\s*\/\s*(\d{2,4})|,\s*de\s+\d{1,2}[^\d\n]{4,20}(\d{4}))?/gi,f:m=>({nome:`Decreto nº ${m[1]}`+((m[2]||m[3])?`/${ano4(m[2]||m[3])}`:''),url:busca(`Decreto ${m[1]} ${m[2]||m[3]||''}`)})},
+  {rx:/\bLei\s+(?:Ordin[aá]ria\s+)?(?:n[º°o.]*\s*)?(\d{1,2}\.?\d{3})(?:\s*\/\s*(\d{2,4})|,\s*de\s+\d{1,2}[^\d\n]{4,20}(\d{4}))?/gi,f:m=>{const a=m[2]||m[3];const num=nn(m[1]),A=a?ano4(a):'';return {nome:`Lei nº ${m[1].includes('.')||m[1].length<4?m[1]:num.replace(/(\d)(\d{3})$/,'$1.$2')}`+(A?`/${A}`:''),url:A&&+A<=2003?`https://www.planalto.gov.br/ccivil_03/leis/l${num}.htm`:busca(`Lei ${num} ${A}`)}}},
+  {rx:/\bInstru[cç][aã]o\s+Normativa\s+(RFB|SRF|SRFB)?\s*(?:n[º°o.]*\s*)?([\d.]+)(?:\s*\/\s*(\d{2,4}))?/gi,f:m=>({nome:`Instrução Normativa ${(m[1]||'RFB').toUpperCase()} nº ${m[2]}`+(m[3]?`/${ano4(m[3])}`:''),url:busca(`Instrução Normativa ${m[1]||'RFB'} ${m[2]} site:normas.receita.fazenda.gov.br`)})},
+  {rx:/\bS[úu]mula\s+(Vinculante\s+)?(?:CARF\s+)?(?:n[º°o.]*\s*)?(\d+)(?:\s*(?:do|da)?\s*(CARF|STF|STJ|TST))?/gi,f:(m,ctx)=>{const t=m[1]?'STF (vinculante)':(m[3]||(/carf/i.test(ctx)?'CARF':/stj/i.test(ctx)?'STJ':/stf/i.test(ctx)?'STF':''));return {nome:`Súmula ${m[1]?'Vinculante ':''}nº ${m[2]}${t?' – '+t:''}`,url:busca(`Súmula ${m[1]?'vinculante ':''}${m[2]} ${t.replace(/ \(.*/,'')}`)}}},
+  {rx:/\bTema\s+(?:de\s+Repercuss[aã]o\s+Geral\s+|Repetitivo\s+)?(?:n[º°o.]*\s*)?(\d{1,4})/gi,f:(m,ctx)=>{const stj=/stj|repetitivo/i.test(ctx)&&!/stf|repercuss/i.test(ctx);return stj?{nome:`Tema ${m[1]} – STJ`,url:`https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial=${m[1]}&cod_tema_final=${m[1]}`}:{nome:`Tema ${m[1]} – STF`,url:`https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=${m[1]}`}}},
+  {rx:/\b(C[óo]digo\s+Tribut[áa]rio\s+Nacional|CTN)\b/g,f:()=>({nome:'CTN (Lei nº 5.172/1966)',url:'https://www.planalto.gov.br/ccivil_03/leis/l5172compilado.htm'})},
+  {rx:/\b(Constitui[çc][ãa]o\s+Federal|CF\/88|CRFB)\b/gi,f:()=>({nome:'Constituição Federal',url:'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm'})},
+  {rx:/\b(C[óo]digo\s+de\s+Processo\s+Civil|CPC\/2015|CPC)\b/g,f:()=>({nome:'CPC (Lei nº 13.105/2015)',url:'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13105.htm'})},
+  {rx:/\bDecreto\s+(?:n[º°o.]*\s*)?70\.235/gi,f:()=>({nome:'Decreto nº 70.235/1972 (PAF)',url:'https://www.planalto.gov.br/ccivil_03/decreto/d70235cons.htm'})},
+];
+function ano4(a){a=String(a);return a.length===2?(+a>30?'19':'20')+a:a}
+function busca(q){return 'https://www.google.com/search?q='+encodeURIComponent(q.trim())}
+const RX_ART=/\bart(?:igo)?s?\.?\s*(\d+[º°]?(?:-[A-Z])?)((?:\s*,?\s*(?:§\s*\d+[º°]?|par[áa]grafo\s+[\wº]+|inciso\s+[IVXLC]+|al[íi]nea\s+\w|[IVXLC]{1,6}\b|[a-z]\)?(?=[\s,])))*)\s*,?\s*(?:d[aoe]s?|n[aoe]s?)?\s*$/i;
+
+function extrairRefs(pags){
+  const out=new Map();
+  pags.forEach((t,i)=>{
+    for(const R of REFS){R.rx.lastIndex=0;let m;
+      while(m=R.rx.exec(t)){
+        const ctx=t.slice(m.index,m.index+m[0].length+30)+' '+t.slice(Math.max(0,m.index-40),m.index);
+        const r=R.f(m,ctx);if(!r)continue;
+        const k=r.nome.toLowerCase().replace(/\/\d{4}.*$/,'').replace(/\s+/g,' ');
+        if(!out.has(k))out.set(k,{...r,arts:new Set(),pags:new Set()});
+        const o=out.get(k);if(r.nome.length>o.nome.length)o.nome=r.nome;o.pags.add(i+1);
+        const antes=t.slice(Math.max(0,m.index-60),m.index);const ult=antes.match(RX_ART);
+        if(ult)o.arts.add(('art. '+ult[1]+(ult[2]||'')).replace(/\s+/g,' ').replace(/[\s,]+$/,'').trim());
+      }
+    }
+  });
+  return out;
+}
+
+/* ---------- leitura dos PDFs ---------- */
+async function lerTexto(f){
+  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;const p=[];
+  for(let i=1;i<=pdf.numPages;i++){const c=await (await pdf.getPage(i)).getTextContent();p.push(c.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join(''));(await pdf.getPage(i)).cleanup()}
+  pdf.destroy();return p;
+}
+async function impressao(f){const M=1<<20,b=[new TextEncoder().encode(f.size+'|'),await f.slice(0,M).arrayBuffer()];if(f.size>2*M)b.push(await f.slice(f.size-M).arrayBuffer());const h=await crypto.subtle.digest('SHA-256',await new Blob(b).arrayBuffer());return [...new Uint8Array(h)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}
+function maisFreq(arr){const c=new Map();for(const x of arr)c.set(x,(c.get(x)||0)+1);return [...c].sort((a,b)=>b[1]-a[1])[0]?.[0]||''}
+
+async function analisar(it){
+  const ext=(it.cam.match(/\.[a-z0-9]+$/i)||[''])[0].toLowerCase();
+  const d={...it,ext,tipo:'',data:'',num:'',pags:0,refs:new Map(),parte:'',img:false};
+  if(ext!=='.pdf'){d.img=/\.(jpe?g|png|webp|tiff?)$/.test(ext);return d}
+  const p=await lerTexto(it.f);d.pags=p.length;
+  const todo=p.join('\n');
+  if(todo.replace(/\s/g,'').length<50*Math.max(1,p.length/4)){d.img=true}
+  const ini=p.slice(0,3).join('\n');
+  const nums=[...ini.matchAll(RX_CNJ)].map(m=>'J'+fmtCNJ(m[0])).concat([...ini.matchAll(RX_PA)].map(m=>'A'+fmtPA(m[0])));
+  d.num=maisFreq(nums.length?nums:[...todo.slice(0,200000).matchAll(RX_CNJ)].map(m=>'J'+fmtCNJ(m[0])).concat([...todo.slice(0,200000).matchAll(RX_PA)].map(m=>'A'+fmtPA(m[0]))));
+  const cab=(p[0]||'').slice(0,2500).toLowerCase();
+  const pri=t=>{let best=null,bi=1e9;for(const [n,rx] of TIPOS){const m=t.match(rx);if(m&&m.index<bi){bi=m.index;best=n}}return best};
+  d.tipo=pri(cab)||pri(ini.toLowerCase().slice(0,6000))||'';
+  const ds=datas(p[p.length-1]||'');d.data=ds.length?ds[ds.length-1]:(datas(ini)[0]||'');
+  const pa=ini.match(PAPEIS);if(pa)d.parte=pa[2].replace(/[,;].*$/,'').replace(/\s+/g,' ').trim().slice(0,60);
+  d.refs=extrairRefs(p);d.texto=p;leituraJur(d);
+  return d;
+}
+
+/* ---------- execução ---------- */
+async function rodar(itens){
+  $('#bD').disabled=true;$('#res').style.display='none';
+  const docs=[],vistos=new Set();let dup=0,outros=0,falhas=[];
+  const t0=Date.now();
+  for(let i=0;i<itens.length;i++){
+    const it=itens[i];const nome=it.cam.split('/').pop();
+    if(/^\./.test(nome)||/\.(ds_store|ini|tmp|lnk)$/i.test(nome)){outros++;continue}
+    const ms=(Date.now()-t0)/Math.max(1,i),rest=Math.round(ms*(itens.length-i)/1000);
+    prog('Lendo os arquivos',`${i+1} de ${itens.length} · ${nome}${i>3?` · faltam ~${rest<60?rest+' s':Math.round(rest/60)+' min'}`:''}`,i/itens.length);
+    try{
+      const h=await impressao(it.f);if(vistos.has(h)){dup++;continue}vistos.add(h);
+      docs.push(await analisar(it));
+    }catch(e){falhas.push(it.cam);docs.push({...it,ext:(it.cam.match(/\.[a-z0-9]+$/i)||[''])[0].toLowerCase(),tipo:'',data:'',num:'',pags:0,refs:new Map(),erro:true})}
+  }
+  prog('Organizando',`${docs.length} arquivos`,1);
+  res=organizar(docs);res.dup=dup;res.falhas=falhas;res.resumo=`${docs.length} arquivos lidos em ${Math.max(1,Math.round((Date.now()-t0)/1000))} s · nenhum crédito usado`;
+  mostrar();prog('Concluído ✓',`${docs.length} arquivos lidos em ${Math.max(1,Math.round((Date.now()-t0)/1000))} s · nenhum crédito usado`,1,true);
+  $('#bD').disabled=false;
+}
+
+/* ---------- leitura jurídica: fase, valores, teses, prazos ---------- */
+const TESES=[
+ ['ICMS na base do PIS/Cofins',/(exclus\w* d[oa] icms|icms (?:da|na|n[ao]s?) base(?:s)? de calculo d[oa]s? (?:pis|cofins|contribuic))/],
+ ['Créditos de PIS/Cofins (insumos)',/\binsumos?\b.{0,80}(pis|cofins)|(pis|cofins).{0,80}\binsumos?\b/],
+ ['Decadência',/\bdecaden/],
+ ['Prescrição',/\bprescric(?!ao intercorrente)/],
+ ['Prescrição intercorrente',/prescricao intercorrente/],
+ ['Nulidade do lançamento',/nulidade d[oa] (?:lancamento|auto|autuacao)|\bnulo o (?:lancamento|auto)/],
+ ['Multa qualificada',/multa qualificada|multa de 150|150\s?%/],
+ ['Multa isolada',/multa isolada/],
+ ['Multa com efeito de confisco',/confisc/],
+ ['Denúncia espontânea',/denuncia espontanea/],
+ ['Compensação',/\bcompensac/],
+ ['Restituição / indébito',/repeticao d[eo] indebito|restituicao/],
+ ['Responsabilidade de sócios e terceiros',/responsabilidade (?:solidaria|pessoal|de terceiros)|art\.? ?135 do ctn|redirecionamento/],
+ ['Ágio / planejamento tributário',/\bagio\b|planejamento tributario|proposito negocial/],
+ ['Subvenção para investimento',/subvenc\w* (?:para|de) investimento/],
+ ['Juros sobre capital próprio',/juros sobre (?:o )?capital proprio/],
+ ['Contribuição previdenciária',/contribuic\w* previdenciaria/],
+ ['ICMS-ST / DIFAL',/substituicao tributaria|\bdifal\b|diferencial de aliquota/],
+ ['Imunidade / isenção',/\bimunidade\b|\bisencao\b/],
+ ['Modulação de efeitos',/modulacao (?:de|dos) efeitos/],
+ ['Taxa Selic / juros de mora',/\bselic\b/],
+ ['Arrolamento / garantia',/arrolamento de bens|seguro garantia|carta de fianca|deposito judicial/],
+];
+const TRILHA={
+  A:['Auto de infração','Impugnação','DRJ','Recurso voluntário','CARF','CSRF','Encerrado'],
+  J:['Inicial','Sentença','Recurso','Tribunal (TRF/TJ)','STJ / STF','Trânsito em julgado'],
+};
+function etapa(d,ad){
+  const t=d.tipo||'',h=norm((d.texto&&d.texto[0]||'').slice(0,1200));
+  if(ad){
+    if(/c(a|â)mara superior|csrf/.test(h)&&/acord/.test(norm(t)))return 5;
+    if(t==='Acórdão'&&/conselho administrativo de recursos fiscais|carf/.test(h))return 4;
+    if(t==='Recurso voluntário'||t==='Recurso especial')return t==='Recurso especial'?5:3;
+    if((t==='Acórdão'||t==='Decisão')&&/delegacia de julgamento|drj/.test(h))return 2;
+    if(t==='Impugnação'||t==='Manifestação de inconformidade')return 1;
+    if(t==='Auto de infração')return 0;
+    if(t==='Acórdão')return 4;
+    return -1;
+  }
+  if(d.transito)return 5;
+  if(t==='Recurso especial'||t==='Recurso extraordinário'||/superior tribunal de justica|supremo tribunal federal/.test(h))return 4;
+  if(t==='Acórdão'||/tribunal regional federal|tribunal de justica/.test(h)&&t!=='Petição inicial')return 3;
+  if(t==='Apelação'||t==='Agravo'||t==='Embargos de declaração'||t==='Contrarrazões')return 2;
+  if(t==='Sentença')return 1;
+  if(t==='Petição inicial'||t==='Mandado de segurança'||t==='Contestação')return 0;
+  return -1;
+}
+const RX_RS=/r\$\s*(\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2})/g;
+const ROT=[['Valor da causa',/valor da causa|(?:da|a) causa o valor|atribui\w* a causa/],['Crédito tributário',/credito tributario|total do credito|credito lancado|valor total do lancamento/],['Total',/\btotal\b/],['Multa',/\bmulta\b/],['Principal',/principal|\bimposto\b/]];
+function leituraJur(d){
+  const tes=new Map(),vals=[],al=[];
+  d.nt=d.texto.map(norm);
+  d.transito=d.nt.some(t=>/transitou em julgado|transito em julgado certificado|certifico o transito/.test(t));
+  d.nt.forEach((t,i)=>{
+    for(const [n,rx] of TESES)if(rx.test(t)){if(!tes.has(n))tes.set(n,[]);tes.get(n).push(i+1)}
+    let m;RX_RS.lastIndex=0;
+    while((m=RX_RS.exec(t))&&vals.length<80){const v=+m[1].replace(/\./g,'').replace(',','.');if(v<100)continue;const ctx=t.slice(Math.max(0,m.index-90),m.index);const r=ROT.find(([,rx])=>rx.test(ctx));vals.push({v,rot:r?r[0]:'',pg:i+1})}
+    const rp=/prazo (?:legal |improrrogavel )?de (\d{1,3})\s*(?:\([^)]{0,25}\)\s*)?dias(?: uteis| corridos)?/g;
+    while((m=rp.exec(t))&&al.length<6){const s=d.texto[i];al.push({dias:+m[1],pg:i+1,txt:t.slice(Math.max(0,m.index-70),m.index+m[0].length+50).replace(/\s+/g,' ')})}
+    if(/intime-se|fica[m]? (?:o contribuinte |a parte )?intimad|ciencia (?:ao|do) contribuinte/.test(t)&&!al.some(a=>a.pg===i+1)&&al.length<6)al.push({dias:0,pg:i+1,txt:(t.match(/.{0,70}(intime-se|intimad\w*|ciencia (?:ao|do) contribuinte).{0,60}/)||[''])[0].replace(/\s+/g,' ')});
+  });
+  const vistosA=new Set();d.teses=tes;d.valores=vals;d.alertas=al.filter(a=>{const k=a.dias+'|'+a.txt.slice(20,90);if(vistosA.has(k))return false;vistosA.add(k);return true});
+}
+function consolidar(p){
+  p.ad=p.ad||(!p.num&&p.ds.some(d=>/Auto de infração|Impugnação|Recurso voluntário|Manifestação de inconformidade/.test(d.tipo)));
+  p.trilha=TRILHA[p.ad?'A':'J'];
+  let e=-1,ult=null;for(const d of p.ds){const x=etapa(d,p.ad);if(x>=e){e=Math.max(e,x);if(x>=0)ult=d}}
+  p.etapa=e;p.etapaDoc=ult;
+  const tes=new Map();for(const d of p.ds)if(d.teses)for(const [n,pg] of d.teses){if(!tes.has(n))tes.set(n,[]);tes.get(n).push({d,pags:pg})}
+  p.teses=tes;
+  const vs=p.ds.flatMap(d=>(d.valores||[]).map(v=>({...v,d})));
+  const pri=vs.filter(v=>v.rot==='Valor da causa'||v.rot==='Crédito tributário');
+  p.valor=(pri.length?pri:vs.filter(v=>v.rot==='Total')).sort((a,b)=>b.v-a.v)[0]||vs.sort((a,b)=>b.v-a.v)[0]||null;
+  p.alertas=p.ds.flatMap(d=>(d.alertas||[]).map(a=>({...a,d}))).sort((a,b)=>(b.d.data||'').localeCompare(a.d.data||''));
+}
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const brlC=v=>v>=1e9?'R$ '+(v/1e9).toLocaleString('pt-BR',{maximumFractionDigits:1})+' bi':v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':v>=1e3?'R$ '+Math.round(v/1e3).toLocaleString('pt-BR')+' mil':brl(v);
+function trilhaHTML(p,mini){
+  return `<div class="trl${mini?' mini':''}">${p.trilha.map((n,i)=>`<span class="${i<p.etapa?'ok':i===p.etapa?'on':''}">${mini?'':esc(n)}</span>`).join('')}</div>`;
+}
+
+function organizar(docs){
+  const grupos=new Map();
+  for(const d of docs){
+    let k=d.num;
+    if(!k){const pasta=d.cam.split('/').slice(0,-1).join('/');k='P'+(pasta||'(raiz)')}
+    if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(d);
+  }
+  const procs=[...grupos].map(([k,ds])=>{
+    ds.sort((a,b)=>(a.data||'9').localeCompare(b.data||'9'));
+    const num=k[0]==='P'?'':k.slice(1),ad=k[0]==='A';
+    const parte=maisFreq(ds.map(x=>x.parte).filter(Boolean));
+    const nome=num?`${num}${parte?' - '+parte:''}`:`Sem número - ${k.slice(1).split('/').pop()||'raiz'}`;
+    const refs=new Map();
+    for(const d of ds)for(const [rk,r] of d.refs){if(!refs.has(rk))refs.set(rk,{nome:r.nome,url:r.url,arts:new Set(),oc:[]});const o=refs.get(rk);if(r.nome.length>o.nome.length)o.nome=r.nome;r.arts.forEach(a=>o.arts.add(a));o.oc.push({d,pags:[...r.pags]})}
+    const P={k,num,ad,parte,nome,ds,refs,datas:ds.map(x=>x.data).filter(Boolean)};consolidar(P);return P;
+  }).sort((a,b)=>(!a.num)-(!b.num)||a.nome.localeCompare(b.nome));
+  const glob=new Map();
+  for(const p of procs)for(const [rk,r] of p.refs){if(!glob.has(rk))glob.set(rk,{nome:r.nome,url:r.url,arts:new Set(),procs:[]});const o=glob.get(rk);r.arts.forEach(a=>o.arts.add(a));o.procs.push({p,n:r.oc.reduce((a,x)=>a+x.pags.length,0)})}
+  return {procs,glob,docs};
+}
+
+const norm=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function barras(el,pares,cls){const mx=Math.max(1,...pares.map(x=>x[1]));el.innerHTML=pares.length?pares.map(([k,v])=>`<div class="br ${cls||''}"><span>${esc(k)}</span><span><i style="width:${v/mx*100}%"></i></span><span>${v}</span></div>`).join(''):'<p class="sm">Nada encontrado.</p>'}
+function mostrar(){
+  const {procs,glob,docs}=res;
+  const img=docs.filter(d=>d.img).length,sem=procs.filter(p=>!p.num).reduce((a,p)=>a+p.ds.length,0);
+  const tot=procs.reduce((a,p)=>a+(p.valor?p.valor.v:0),0);
+  $('#kp').innerHTML=[[procs.filter(p=>p.num).length,'processos identificados'],[new Set(procs.map(p=>p.parte).filter(Boolean)).size,'clientes / partes'],[tot?brlC(tot):'—','em discussão (estimado)'],[docs.length,'arquivos'],[docs.reduce((a,d)=>a+(d.pags||0),0).toLocaleString('pt-BR'),'páginas lidas'],[glob.size,'referências catalogadas']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('#av').innerHTML=(sem?`<div class="warn">${sem} arquivo${sem>1?'s':''} sem número de processo legível ficaram agrupados pela pasta de origem.</div>`:'')+(img?`<div class="warn">${img} arquivo${img>1?'s são imagens ou PDFs escaneados':' é imagem ou PDF escaneado'}: entram organizados, mas sem leitura de texto.</div>`:'')+(res.falhas.length?`<div class="warn">Não foi possível ler: ${res.falhas.map(esc).join(', ')}.</div>`:'');
+  const ct=new Map();for(const d of docs)ct.set(d.tipo||'Não identificado',(ct.get(d.tipo||'Não identificado')||0)+1);
+  barras($('#gT'),[...ct].sort((a,b)=>b[1]-a[1]).slice(0,10));
+  barras($('#gR'),[...glob.values()].map(r=>[r.nome,r.procs.reduce((a,x)=>a+x.n,0)]).sort((a,b)=>b[1]-a[1]).slice(0,10),'o');
+  const an=new Map();for(const d of docs)if(d.data){const y=d.data.slice(0,4);an.set(y,(an.get(y)||0)+1)}
+  const ys=[...an].sort(),ma=Math.max(1,...ys.map(x=>x[1]));
+  $('#gA').innerHTML=ys.length?ys.map(([y,v])=>`<div><b>${v}</b><i style="height:${v/ma*110}px"></i><span>${y}</span></div>`).join(''):'<p class="sm">Sem datas identificadas.</p>';
+  const comNum=procs.filter(p=>p.num);
+  $('#gF').innerHTML=comNum.length?comNum.map(p=>`<div class="fl2"><button data-k="${esc(p.k)}">${esc(p.num)}<small>${esc(p.parte||'')} · ${p.etapa>=0?esc(p.trilha[p.etapa]):'fase não identificada'}</small></button>${trilhaHTML(p,true)}</div>`).join(''):'<p class="sm">Nenhum processo com número.</p>';
+  const comV=procs.filter(p=>p.valor).sort((a,b)=>b.valor.v-a.valor.v).slice(0,10),mv=Math.max(1,...comV.map(p=>p.valor.v));
+  $('#gV').innerHTML=comV.length?comV.map(p=>`<div class="vl"><button data-k="${esc(p.k)}">${esc(p.num||p.nome)}</button><span><i style="width:${Math.max(2,p.valor.v/mv*100)}%"></i></span><span>${brlC(p.valor.v)}</span></div>`).join(''):'<p class="sm">Nenhum valor identificado.</p>';
+  const als=procs.flatMap(p=>p.alertas.map(a=>({...a,p}))).filter(a=>a.dias).slice(0,8);
+  $('#gAl').innerHTML=als.length?`<div class="al"><h3>Pontos de atenção: prazos mencionados nas peças (conferir)</h3>${als.map(a=>`<div><b>${esc(a.p.num||a.p.nome)}</b><span class="sm">${esc(a.d.tipo||'Peça')} de ${esc(br(a.d.data)||'data não identificada')} · prazo de ${a.dias} dias mencionado</span><p>…${esc(a.txt)}…</p><button class="ch" data-f="${res.docs.indexOf(a.d)}" data-g="${a.pg}">abrir p. ${a.pg}</button></div>`).join('')}</div>`:'';
+  listaC();mapaT();
+  listaP();abrirP(procs[0]);listaR();$('#fB').value='';$('#lB').innerHTML='';$('#bS').textContent=`Busca em ${docs.filter(d=>d.texto).length} PDFs com texto.`;
+  $('#res').style.display='block';$('#bZ').style.display=downloads?'':'none';aba('geral');
+  $('.st3').style.display='none';$('#ini').classList.add('mini');$('#ini>b').textContent='Pasta lida ✓';$('#iniP').textContent=res.resumo;$('#bD').textContent='Escolher outra pasta';setTimeout(()=>{$('#pg').style.display='none'},1200);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#gF button[data-k],#gV button[data-k],#lC button[data-k]');if(b){abrirP(res.procs.find(p=>p.k===b.dataset.k));listaP();aba('procs');window.scrollTo(0,$('#res').offsetTop-10)}});
+function listaC(){
+  const m=new Map();for(const p of res.procs){const c=p.parte||'Parte não identificada';if(!m.has(c))m.set(c,[]);m.get(c).push(p)}
+  const cs=[...m].sort((a,b)=>(a[0]==='Parte não identificada')-(b[0]==='Parte não identificada')||b[1].length-a[1].length);
+  $('#lC').innerHTML=cs.map(([c,ps])=>{const v=ps.reduce((a,p)=>a+(p.valor?p.valor.v:0),0);const ts=new Map();ps.forEach(p=>p.teses.forEach((o,n)=>ts.set(n,(ts.get(n)||0)+1)));
+    return `<div class="cl"><h3>${esc(c)}</h3><div class="cv"><div><b>${ps.length}</b>processo${ps.length>1?'s':''}</div><div><b>${v?brlC(v):'—'}</b>em discussão</div><div><b>${ts.size}</b>teses</div></div>${ps.map(p=>`<div class="cp"><button data-k="${esc(p.k)}">${esc(p.num||p.nome)}</button><small>${p.etapa>=0?esc(p.trilha[p.etapa]):''}${p.valor?' · '+brlC(p.valor.v):''}</small>${p.num?trilhaHTML(p,true):''}</div>`).join('')}${ts.size?`<div class="cp" style="border:0">${[...ts].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([n])=>`<span class="tsc">${esc(n)}</span>`).join('')}</div>`:''}</div>`}).join('');
+}
+function mapaT(){
+  const usadas=TESES.map(t=>t[0]).filter(n=>res.procs.some(p=>p.teses.has(n)));
+  if(!usadas.length){$('#mT').innerHTML='<p class="sm">Nenhuma tese do dicionário encontrada nos textos.</p>';return}
+  const cor=n=>n>=6?'#0f4d34':n>=3?'#2f7a57':n>=2?'#5fa07e':'#9cc5af';
+  $('#mT').innerHTML=`<table class="mt"><tr><th></th>${usadas.map(n=>`<th class="v"><div>${esc(n)}</div></th>`).join('')}</tr>${res.procs.map(p=>`<tr><td class="n">${esc(p.num||'Sem número')}<small>${esc(p.parte||'')}</small></td>${usadas.map(n=>{const o=p.teses.get(n);if(!o)return '<td><span class="q0"></span></td>';const k=o.reduce((a,x)=>a+x.pags.length,0);return `<td><button class="q ch" style="background:${cor(k)};border:0;margin:0;min-height:0" data-f="${res.docs.indexOf(o[0].d)}" data-g="${o[0].pags[0]}" title="${esc(n)} · ${k} página${k>1?'s':''}">${k}</button></td>`}).join('')}</tr>`).join('')}<tr><td class="n">Processos com a tese</td>${usadas.map(n=>`<td style="text-align:center;font-weight:700">${res.procs.filter(p=>p.teses.has(n)).length}</td>`).join('')}</tr></table>`;
+}
+function aba(t){document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.t===t?'on':'');document.querySelectorAll('.tab').forEach(x=>x.hidden=x.id!=='t-'+t);if(t==='busca')$('#fB').focus()}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)aba(b.dataset.t)};
+let pAtual=null;
+function listaP(){const q=norm($('#fP').value||'');const l=res.procs.filter(p=>!q||norm(p.nome+' '+p.ds.map(d=>d.tipo+' '+d.cam).join(' ')).includes(q));
+  $('#lP').innerHTML=l.map(p=>`<button data-k="${esc(p.k)}" class="${p===pAtual?'on':''}"><b>${esc(p.num||'Sem número')}</b><span>${p.num?`<em class="bd ${p.ad?'ad':''}">${p.ad?'Administrativo':'Judicial'}</em> `:''}${esc(p.parte||(p.num?'':p.nome))} · ${p.ds.length} peça${p.ds.length>1?'s':''}</span></button>`).join('')||'<p class="sm">Nenhum processo.</p>'}
+$('#fP').oninput=listaP;
+$('#lP').onclick=e=>{const b=e.target.closest('button[data-k]');if(b){abrirP(res.procs.find(p=>p.k===b.dataset.k));listaP()}};
+const chips=(d,pags,max=12)=>`<span class="cg"><span class="cgn">${esc(d.tipo||d.cam.split('/').pop())}</span>${pags.slice(0,max).map(g=>`<button class="ch pgb" data-f="${res.docs.indexOf(d)}" data-g="${g}" title="Abrir na página ${g}">${g}</button>`).join('')}${pags.length>max?`<span class="sm">+${pags.length-max}</span>`:''}</span>`;
+function abrirP(p){pAtual=p;const el=$('#dP');if(!p){el.innerHTML='';return}
+  const refs=[...p.refs.values()].sort((a,b)=>b.oc.length-a.oc.length||a.nome.localeCompare(b.nome));
+  el.innerHTML=`<div class="prt" style="display:flex;justify-content:flex-end;padding:8px"><button id="bPr" style="min-height:36px;font-size:14px">Imprimir / salvar PDF</button></div><div class="c"><small>${p.num?(p.ad?'Processo administrativo':'Processo judicial'):'Agrupado pela pasta'} · ${esc(per(p))}</small><h2>${esc(p.num||p.nome)}</h2>${p.parte?`<div>${esc(p.parte)}</div>`:''}</div><div class="s"><h3>Fase atual: ${p.etapa>=0?esc(p.trilha[p.etapa]):'não identificada'}</h3>${trilhaHTML(p)}${p.etapaDoc?`<p class="sm" style="margin:4px 0 0">Pela peça mais recente identificada: ${esc(p.etapaDoc.tipo)} de ${esc(br(p.etapaDoc.data)||'data não identificada')}.</p>`:''}</div><div class="ks"><div><b>${p.valor?brlC(p.valor.v):'—'}</b>${p.valor?esc(p.valor.rot||'maior valor citado'):'valor'}</div><div><b>${p.ds.length}</b>peças</div><div><b>${p.ds.reduce((a,d)=>a+(d.pags||0),0)}</b>páginas</div><div><b>${refs.length}</b>referências</div><div><b>${esc(per(p)||'—')}</b>período</div></div>
+  ${p.teses.size?`<div class="s"><h3>Teses identificadas</h3>${[...p.teses].map(([n,o])=>`<div style="margin-bottom:6px"><span class="tsc">${esc(n)}</span>${o.map(x=>chips(x.d,x.pags,6)).join('')}</div>`).join('')}</div>`:''}
+  ${p.alertas.length?`<div class="s"><h3 style="color:var(--acc)">Pontos de atenção (conferir)</h3>${p.alertas.map(a=>`<div style="font-size:14px;margin-bottom:8px"><b>${esc(a.d.tipo||'Peça')} ${esc(br(a.d.data))}</b>${a.dias?` · prazo de ${a.dias} dias mencionado`:' · intimação/ciência'} <button class="ch" data-f="${res.docs.indexOf(a.d)}" data-g="${a.pg}">abrir p. ${a.pg}</button><div class="sm">…${esc(a.txt)}…</div></div>`).join('')}</div>`:''}
+  ${p.valor?`<div class="s"><h3>Valores citados</h3><div class="vbx"><b>${brl(p.valor.v)}</b><span class="sm">${esc(p.valor.rot||'maior valor citado')} · ${esc(p.valor.d.tipo||'')}</span><button class="ch" data-f="${res.docs.indexOf(p.valor.d)}" data-g="${p.valor.pg}">conferir p. ${p.valor.pg}</button></div></div>`:''}
+  <div class="s"><h3>Peças em ordem cronológica</h3><div class="tl">${p.ds.map(d=>`<div><b>${esc(br(d.data)||'sem data')}</b>${esc(d.tipo||'Documento')} <span class="sm">· ${d.pags||'?'} pág. · ${esc(d.cam.split('/').pop())}</span> <button class="ch" data-f="${res.docs.indexOf(d)}" data-g="1">abrir</button></div>`).join('')}</div></div>
+  <div class="s"><h3>Referências citadas (${refs.length})</h3>${refs.length?refs.map(r=>`<div style="margin-bottom:10px"><a href="${esc(r.url)}" target="_blank" rel="noopener"><b>${esc(r.nome)} ↗</b></a> <span class="sm">${esc([...r.arts].join(' · '))}</span><div style="margin-top:4px">${r.oc.map(o=>chips(o.d,o.pags,6)).join('')}</div></div>`).join(''):'<p class="sm">Nenhuma referência identificada.</p>'}</div>`;
+}
+function listaR(){const q=norm($('#fR').value||'');const l=[...res.glob.values()].filter(r=>!q||norm(r.nome+' '+[...r.arts].join(' ')).includes(q)).sort((a,b)=>b.procs.length-a.procs.length||a.nome.localeCompare(b.nome));
+  $('#lR').innerHTML=l.slice(0,300).map(r=>{const rk=[...res.glob].find(x=>x[1]===r)[0];return `<div class="rf"><h4><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.nome)} ↗</a> <span class="sm">· ${r.procs.length} processo${r.procs.length>1?'s':''}</span></h4><div class="q">${esc([...r.arts].slice(0,12).join(' · '))}</div>${r.procs.map(x=>{const o=x.p.refs.get(rk);return `<div style="font-size:14px;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline"><b style="min-width:15em">${esc(x.p.num||x.p.nome)}</b> ${o?o.oc.map(oc=>chips(oc.d,oc.pags,5)).join(''):''}</div>`}).join('')}</div>`}).join('')||'<p class="sm">Nenhuma referência.</p>'}
+$('#fR').oninput=listaR;
+document.addEventListener('click',e=>{if(e.target.id==='bPr'){try{window.print()}catch{}}});
+let tB;$('#fB').oninput=()=>{clearTimeout(tB);tB=setTimeout(buscar,250)};
+function buscar(){const q=norm($('#fB').value.trim());const out=$('#lB');if(q.length<3){out.innerHTML='';$('#bS').textContent='Digite pelo menos 3 letras.';return}
+  const hits=[];
+  for(const d of res.docs){if(!d.texto)continue;if(!d.nt)d.nt=d.texto.map(norm);
+    d.nt.forEach((t,i)=>{let j=t.indexOf(q);while(j>=0&&hits.length<400){hits.push({d,g:i+1,j,t:d.texto[i]});j=t.indexOf(q,j+q.length)}})}
+  $('#bS').textContent=hits.length?`${hits.length>=400?'400+':hits.length} ocorrências`:'Nada encontrado.';
+  out.innerHTML=hits.slice(0,200).map(h=>{const a=Math.max(0,h.j-90),b=h.j+q.length+110;const sn=h.t.slice(a,b).replace(/\s+/g,' ');const k=norm(sn).indexOf(q);
+    const html=k>=0?esc(sn.slice(0,k))+'<mark>'+esc(sn.slice(k,k+q.length))+'</mark>'+esc(sn.slice(k+q.length)):esc(sn);
+    const p=res.procs.find(p=>p.ds.includes(h.d));
+    return `<div class="hit"><b style="font-size:14px">${esc(p?.num||p?.nome||'')}</b> <span class="sm">· ${esc(h.d.tipo||h.d.cam.split('/').pop())}</span> <button class="ch" data-f="${res.docs.indexOf(h.d)}" data-g="${h.g}">abrir p. ${h.g}</button><p>…${html}…</p></div>`}).join('');
+}
+/* limpar */
+$('#bL').onclick=()=>{
+  const b=$('#bL');
+  if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmar limpeza';b.style.borderColor='var(--acc)';b.style.color='var(--acc)';setTimeout(()=>{delete b.dataset.c;b.textContent='Limpar e começar de novo';b.style.cssText=''},6000);return}
+  delete b.dataset.c;b.textContent='Limpar e começar de novo';b.style.cssText='';
+  fechar();for(const v of pdfCache.values())try{v.destroy()}catch{}pdfCache.clear();
+  res=null;pAtual=null;vw={d:null,g:1,n:1};
+  ['#lP','#dP','#lR','#lB','#kp','#av','#gT','#gR','#gA'].forEach(x=>$(x).innerHTML='');['#fP','#fR','#fB'].forEach(x=>$(x).value='');
+  $('#res').style.display='none';$('#pg').style.display='none';$('#ini').classList.remove('mini');$('#iniP').textContent='Também dá para arrastar a pasta até aqui.';
+  $('.st3').style.display='';$('#ini>b').textContent='Escolha a pasta dos processos';$('#bD').textContent='Escolher pasta';$('#ini').style.padding='';
+  window.scrollTo(0,0);
+};
+/* visualizador */
+const pdfCache=new Map();let vw={d:null,g:1,n:1};
+document.addEventListener('click',e=>{const b=e.target.closest('button.ch[data-f]');if(b)ver(res.docs[+b.dataset.f],+b.dataset.g)});
+async function ver(d,g){if(!d)return;$('#vw').hidden=false;$('#vT').textContent=(d.tipo||'Documento')+' · '+d.cam.split('/').pop();const vb=$('#vB');vb.innerHTML='<p class="sm">Abrindo…</p>';
+  if(d.ext!=='.pdf'){vb.innerHTML='';const im=new Image();im.src=URL.createObjectURL(d.f);vb.append(im);$('#vP').textContent='';return}
+  let pdf=pdfCache.get(d);if(!pdf){pdf=await pdfjsLib.getDocument({data:await d.f.arrayBuffer()}).promise;pdfCache.set(d,pdf);if(pdfCache.size>4){const [k,v]=pdfCache.entries().next().value;v.destroy();pdfCache.delete(k)}}
+  vw={d,g:Math.min(Math.max(1,g),pdf.numPages),n:pdf.numPages};
+  const pg=await pdf.getPage(vw.g),w=Math.min(1600,(vb.clientWidth-28)*(devicePixelRatio||1)),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:w/v0.width});
+  const c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.style.width=(v.width/(devicePixelRatio||1))+'px';
+  await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;vb.innerHTML='';vb.append(c);vb.scrollTop=0;
+  $('#vP').textContent=` página ${vw.g} de ${vw.n} `;
+}
+$('#vA').onclick=()=>vw.d&&vw.g>1&&ver(vw.d,vw.g-1);$('#vN').onclick=()=>vw.d&&vw.g<vw.n&&ver(vw.d,vw.g+1);
+const fechar=()=>{$('#vw').hidden=true};$('#vX').onclick=fechar;$('#vw').onclick=e=>{if(e.target.id==='vw')fechar()};
+document.addEventListener('keydown',e=>{if($('#vw').hidden)return;if(e.key==='Escape')fechar();if(e.key==='ArrowRight')$('#vN').click();if(e.key==='ArrowLeft')$('#vA').click()});
+const br=d=>d?d.split('-').reverse().join('/'):'';
+function per(p){if(!p.datas.length)return '';const s=[...p.datas].sort();return s[0]===s[s.length-1]?br(s[0]):`${br(s[0])} a ${br(s[s.length-1])}`}
+
+/* ---------- zip ---------- */
+const san=t=>String(t||'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').replace(/\s+/g,' ').replace(/[. ]+$/,'').trim().slice(0,80)||'sem nome';
+const rel=p=>p.split('/').map(encodeURIComponent).join('/');
+const CSS=`.trl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}.trl span{font-size:12px;padding:6px;background:#eef2ef;color:#8a948e;border-top:4px solid #cfd6d1}.trl span.ok{border-top-color:#0f4d34;color:#111}.trl span.on{border-top-color:#c2410c;font-weight:700;color:#111;outline:1.5px solid #c2410c}body{margin:0;font:16px/1.55 Inter,system-ui,Segoe UI,sans-serif;color:#111;background:#fff}.w{max-width:1100px;margin:0 auto;padding:0 20px 60px}header{background:#0f4d34;color:#fff;padding:22px 20px}header h1{margin:0;font-size:28px}header p{margin:4px 0 0;opacity:.85}header a{color:#fff}h2{font-size:22px;margin:30px 0 10px}a{color:#0f4d34}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #cfd6d1;vertical-align:top}th{font-size:13px;color:#555}.m{color:#555;font-size:14px}.pg a{display:inline-block;margin:0 6px 2px 0;font-size:13px;font-weight:600}nav a{margin-right:16px;font-weight:600}`;
+const pagina=(t,c)=>`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t)}</title><style>${CSS}</style></head><body>${c}</body></html>`;
+function montarArquivos(){
+  const R='Processos organizados/',files=[];
+  for(const p of res.procs){
+    p.pasta='Processos/'+san(p.nome);const usados=new Set();
+    for(const d of p.ds){let b=san([d.data,d.tipo].filter(Boolean).join(' - ')||d.cam.split('/').pop().replace(/\.[a-z0-9]+$/i,'')),n=b+d.ext,k=2;while(usados.has(n.toLowerCase()))n=`${b} (${k++})${d.ext}`;usados.add(n.toLowerCase());d.arq=n;files.push({name:R+p.pasta+'/'+n,input:d.f,lastModified:d.f.lastModified})}
+  }
+  const lk=(d,pg,base)=>`<a href="${base}${rel(d.arq)}${pg?'#page='+pg:''}">${esc(d.tipo||d.arq)}${pg?', p. '+pg:''}</a>`;
+  for(const p of res.procs){
+    const refs=[...p.refs.values()].sort((a,b)=>a.nome.localeCompare(b.nome));
+    files.push({name:R+p.pasta+'/Ficha do processo.html',input:pagina(p.nome,`<header><h1>${esc(p.num||'Sem número de processo')}</h1><p>${esc(p.parte||p.nome)} · ${p.ds.length} peças · ${esc(per(p))}</p><p><a href="../../Abrir%20aqui%20-%20Indice.html">← Índice geral</a></p></header><div class="w">
+<h2>Fase atual: ${p.etapa>=0?esc(p.trilha[p.etapa]):'não identificada'}</h2><div class="trl">${p.trilha.map((n,i)=>`<span class="${i<p.etapa?'ok':i===p.etapa?'on':''}">${esc(n)}</span>`).join('')}</div>
+${p.valor?`<h2>Valor em discussão</h2><p><b style="font-size:24px;color:#0f4d34">${brl(p.valor.v)}</b> <span class="m">${esc(p.valor.rot||'maior valor citado')} · ${lk(p.valor.d,p.valor.pg,'')} · conferir na peça</span></p>`:''}
+${p.teses.size?`<h2>Teses identificadas</h2><table><tr><th>Tese</th><th>Onde aparece</th></tr>${[...p.teses].map(([n,o])=>`<tr><td><b>${esc(n)}</b></td><td class="pg">${o.map(x=>x.pags.slice(0,8).map(g=>lk(x.d,g,'')).join('')).join('')}</td></tr>`).join('')}</table>`:''}
+${p.alertas.length?`<h2 style="color:#c2410c">Pontos de atenção (conferir)</h2><table>${p.alertas.map(a=>`<tr><td>${esc(a.d.tipo||'Peça')} ${esc(br(a.d.data))}</td><td>${a.dias?'prazo de '+a.dias+' dias mencionado':'intimação/ciência'}<div class="m">…${esc(a.txt)}…</div></td><td class="pg">${lk(a.d,a.pg,'')}</td></tr>`).join('')}</table>`:''}
+<h2>Peças em ordem cronológica</h2><table><tr><th>Data</th><th>Peça</th><th>Páginas</th><th>Arquivo original</th></tr>${p.ds.map(d=>`<tr><td>${esc(br(d.data))}</td><td><a href="${rel(d.arq)}">${esc(d.tipo||'Documento')}</a>${d.img?' <span class="m">(imagem)</span>':''}</td><td>${d.pags||''}</td><td class="m">${esc(d.cam)}</td></tr>`).join('')}</table>
+<h2>Referências citadas neste processo</h2>${refs.length?`<table><tr><th>Norma</th><th>Artigos</th><th>Onde aparece (abre o PDF na página)</th></tr>${refs.map(r=>`<tr><td><a href="${esc(r.url)}">${esc(r.nome)}</a></td><td class="m">${esc([...r.arts].join(' · '))}</td><td class="pg">${r.oc.map(o=>o.pags.slice(0,8).map(g=>lk(o.d,g,'')).join('')+(o.pags.length>8?`<span class="m">+${o.pags.length-8} págs.</span>`:'')).join('')}</td></tr>`).join('')}</table>`:'<p class="m">Nenhuma referência identificada.</p>'}</div>`)});
+  }
+  const glob=[...res.glob.values()].sort((a,b)=>b.procs.length-a.procs.length||a.nome.localeCompare(b.nome));
+  const hoje=new Date().toLocaleDateString('pt-BR');
+  files.unshift({name:R+'Abrir aqui - Indice.html',input:pagina('Índice dos processos',`<header><h1>Índice dos processos</h1><p>${res.procs.length} pastas · ${res.docs.length} arquivos · ${res.glob.size} referências · gerado em ${hoje}</p></header><div class="w">
+<nav style="margin-top:16px"><a href="#processos">Processos</a><a href="#referencias">Referências</a></nav>
+<h2 id="processos">Processos</h2><table><tr><th>Processo</th><th>Parte</th><th>Fase</th><th>Valor (estimado)</th><th>Peças</th><th>Período</th></tr>${res.procs.map(p=>`<tr><td><a href="${rel(p.pasta)}/Ficha%20do%20processo.html"><b>${esc(p.num||'Sem número')}</b></a>${p.num?` <span class="m">${p.ad?'administrativo':'judicial'}</span>`:''}</td><td>${esc(p.parte||(p.num?'':p.nome))}</td><td>${p.etapa>=0?esc(p.trilha[p.etapa]):''}</td><td style="white-space:nowrap">${p.valor?brlC(p.valor.v):''}</td><td><a href="${rel(p.pasta)}/">${p.ds.length}</a></td><td>${esc(per(p))}</td></tr>`).join('')}</table>
+<h2 id="referencias">Referências</h2><table><tr><th>Norma</th><th>Artigos citados</th><th>Processos onde aparece</th></tr>${glob.map(r=>`<tr><td><a href="${esc(r.url)}">${esc(r.nome)}</a></td><td class="m">${esc([...r.arts].slice(0,10).join(' · '))}</td><td>${r.procs.map(x=>`<a href="${rel(x.p.pasta)}/Ficha%20do%20processo.html">${esc(x.p.num||x.p.nome)}</a>`).join(', ')}</td></tr>`).join('')}</table>
+<p class="m" style="margin-top:30px">Links de leis do Planalto, STF e STJ abrem direto; os demais abrem uma busca. Os links de página abrem o PDF na página citada (Chrome, Edge e Firefox).</p></div>`)});
+  return files;
+}
+$('#bZ').onclick=async()=>{
+  const b=$('#bZ');b.disabled=true;
+  try{
+    prog('Montando o .zip','pode levar um pouco em pastas grandes',0.5);
+    const {downloadZip}=await import('https://cdn.jsdelivr.net/npm/client-zip@2.4.5/index.js');
+    const blob=await downloadZip(montarArquivos()).blob();
+    prog('Pasta pronta','confirme o download',1,true);
+    await downloads.save({filename:`Processos organizados ${new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')}.zip`,data:blob});
+    prog('Baixado ✓','extraia o .zip e abra "Abrir aqui - Indice.html"',1,true);
+  }catch(e){prog(e?.code==='declined'?'Download cancelado':'Não foi possível montar o .zip','',0)}
+  b.disabled=false;
+};
+
+const emClaude=typeof window.claude!=='undefined'&&typeof window.claude.use==='function';
+if(emClaude){(async()=>{downloads=await claude.use('downloads');if(res)$('#bZ').style.display=downloads?'':'none'})()}
+else downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return {status:'saved'}}};
+document.documentElement.classList.toggle('emclaude',emClaude);
+}
+</script>
+</body>
+</html>
