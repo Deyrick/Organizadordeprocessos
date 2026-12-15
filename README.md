@@ -13,7 +13,8 @@ Página para organizar pastas de processos judiciais e administrativos (Receita/
    - **Referências:** leis, súmulas e temas citados, com link e as páginas onde aparecem.
    - **Busca no texto:** busca em todos os PDFs, com visualizador que abre na página.
 3. **O que mudou:** a página lembra a última leitura no navegador. Ao ler a mesma pasta de novo, mostra sozinha as peças novas, as mudanças de fase e os prazos novos.
-4. **Baixar pasta organizada (.zip):** uma pasta por processo, com as peças renomeadas por data e tipo, uma ficha HTML por processo e um índice geral com links para a lei e para a página do PDF.
+4. **Relatório completo:** resumo executivo, panorama, prazos, clientes, mapa de teses, ficha de cada processo e catálogo de referências, pronto para salvar em PDF. Também vai dentro do zip, com links para as páginas dos PDFs.
+5. **Baixar pasta organizada (.zip):** uma pasta por processo, com as peças renomeadas por data e tipo, uma ficha HTML por processo e um índice geral com links para a lei e para a página do PDF.
 
 ## Limitações
 
