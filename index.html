@@ -124,7 +124,7 @@ input[type=search]{width:100%;min-height:46px;padding:0 12px;border:1.5px solid 
 <section class="bl"><div class="blh"><h3>Valor em discussão</h3><span class="lg">estimado · conferir na peça</span></div><div id="gV"></div></section>
 </div>
 <div id="gAl"></div>
-<section class="bl" style="margin-top:22px"><div class="blh"><h3>Linha do tempo de todos os processos</h3><span class="lg"><i style="background:var(--ink);width:8px;height:8px"></i>peça <i class="o" style="width:8px;height:8px"></i>mais recente · clique para abrir</span></div><div id="gL" class="tlg"></div></section>
+<section class="bl" style="margin-top:22px"><div class="blh"><h3>Linha do tempo de todos os processos</h3><span class="lg"><i style="background:#fff;border:1.5px solid var(--ink);width:9px;height:9px;box-sizing:border-box"></i>peça das partes <i style="background:var(--g);width:9px;height:9px"></i>decisão <i class="o" style="width:9px;height:9px"></i>mais recente</span></div><div id="gL" class="tlg"></div></section>
 <div class="dois">
 <section class="bl"><div class="blh"><h3>Teses mais frequentes</h3><button class="lk" data-ir="teses">ver mapa →</button></div><div id="gT"></div></section>
 <section class="bl"><div class="blh"><h3>Normas mais citadas</h3><button class="lk" data-ir="refs">ver todas →</button></div><div id="gR"></div></section>
@@ -186,6 +186,20 @@ input[type=search],.ord select{border:1px solid var(--hl);background:#fff}input[
 .tlx button.pt{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border:0;box-shadow:none;background:var(--ink)}.tlx button.pt.u{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;box-shadow:none}.tlx .ln{opacity:.2;background:var(--ink);height:1px}
 .warn{background:none;border-left:2px solid var(--acc);padding:6px 12px}
 #pg{border:1px solid var(--hl);border-top:0;background:#fff}.rg{height:8px;border:0;background:var(--hl2)}.rg::after{display:none}.rg i{background:var(--g);animation:none;border-right:0}.big{font-weight:600;font-size:clamp(30px,5vw,40px)}
+.tlr{grid-template-columns:minmax(0,15.5em) minmax(0,1fr) 8.5em!important;min-height:52px!important;border-bottom:1px solid var(--hl2)!important}
+.tla{grid-template-columns:minmax(0,15.5em) minmax(0,1fr) 8.5em!important;margin-bottom:2px}.tla>div:nth-child(2){position:relative;height:22px}
+.tla span{position:absolute;transform:translateX(-50%);top:2px;font-size:11.5px;color:var(--mut)}.tla span::before{display:none}.tla .hjl{color:var(--acc);font-weight:600}
+.tlx{height:52px!important}.tlx::before{display:none}
+.tlx .gy{position:absolute;top:0;bottom:0;border-left:1px solid var(--hl2)}.tlx .hj{position:absolute;top:0;bottom:0;border-left:1px dashed var(--acc);opacity:.7}
+.tlx .ln{position:absolute;top:60%;height:2px!important;margin-top:-1px;background:var(--ink)!important;opacity:.55!important}.tlx .ln2{position:absolute;top:60%;border-top:1px dotted #9aa39e;height:0}
+.tlx button.ev{all:unset;cursor:pointer;position:absolute;top:60%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:#fff;border:1.5px solid var(--ink);box-sizing:border-box;z-index:1}
+.tlx button.ev.dc{background:var(--g);border-color:var(--g)}.tlx button.ev.u{background:var(--acc);border-color:var(--acc);width:12px;height:12px;margin:-6px 0 0 -6px}
+.tlx button.ev:hover,.tlx button.ev:focus-visible{transform:scale(1.4);z-index:3;outline:0}
+.tlx .lb{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:600;color:var(--ink);white-space:nowrap;pointer-events:none}.tlx button.ev.u .lb{color:var(--acc);bottom:15px}
+.tlx .tip{display:none;position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12px;line-height:1.35;padding:6px 9px;white-space:nowrap;z-index:5}.tlx .tip small{opacity:.7}
+.tlx button.ev:hover .tip,.tlx button.ev:focus-visible .tip{display:block}.tlx button.ev:hover .lb{visibility:hidden}
+.tlr>button small{overflow:hidden;text-overflow:ellipsis}.pz{font-size:11.5px;color:var(--mut);text-align:right;line-height:1.3}.pz.v{color:var(--acc);font-weight:600}
+@media(max-width:700px){.tlr,.tla{grid-template-columns:minmax(0,9em) minmax(0,1fr) 5.5em!important}.tlx .lb{display:none}}
 .nv{font-style:normal;font-size:11px;font-weight:600;color:#fff;background:var(--acc);padding:1px 5px;margin-left:6px;vertical-align:2px}
 .nov{border-left:2px solid var(--g);background:#fff;padding:12px 16px;margin:18px 0}.nov h3{margin:0 0 4px!important;color:var(--g)!important;font-size:14px}.nov p{margin:0 0 6px}.nov ul{margin:0;padding-left:18px;font-size:14px}
 .pend{margin:14px 0;font-size:14px;border-top:1px solid var(--hl);border-bottom:1px solid var(--hl);padding:8px 0}.pend summary{cursor:pointer;color:var(--mut)}.pend summary:hover{color:var(--ink)}.pend ul{margin:4px 0 10px;padding-left:18px}
@@ -400,6 +414,27 @@ function trilhaHTML(p,mini){
   return `<div class="trl${mini?' mini':''}">${p.trilha.map((n,i)=>`<span class="${i<p.etapa?'ok':i===p.etapa?'on':''}">${mini?'':esc(n)}</span>`).join('')}</div>`;
 }
 
+/* linha do tempo geral */
+const DECIS=/Sentença|Acórdão|Decisão|Auto de infração/;
+const ABR={'Petição inicial':'Inicial','Auto de infração':'Auto','Impugnação':'Impug.','Manifestação de inconformidade':'Manif.','Recurso voluntário':'Rec. vol.','Recurso especial':'REsp','Recurso extraordinário':'RE','Embargos de declaração':'Embargos','Apelação':'Apelação','Agravo':'Agravo','Contrarrazões':'Contrarraz.','Contestação':'Contest.','Acórdão':'Acórdão','Sentença':'Sentença','Decisão':'Decisão','Despacho':'Despacho','Parecer':'Parecer','Intimação':'Intimação','Mandado de segurança':'MS'};
+function parado(ms){const d=Math.floor(ms/864e5);if(d<31)return d+' dia'+(d!==1?'s':'');const m=Math.floor(d/30.44);if(m<12)return m+' mes'+(m!==1?'es':'');const a=Math.floor(m/12),r=m%12;return a+' ano'+(a>1?'s':'')+(r?' e '+r+' mes'+(r>1?'es':''):'')}
+function desenharTL(){
+  const el=$('#gL');const docs=res.docs;
+  const ps=res.procs.filter(p=>p.ds.some(d=>d.data)).map(p=>{const pd=p.ds.filter(d=>d.data).map(d=>({d,t:+new Date(d.data+'T12:00')})).sort((a,b)=>a.t-b.t);return {p,pd,ult:pd[pd.length-1].t,pri:pd[0].t}}).sort((a,b)=>b.ult-a.ult);
+  if(!ps.length){el.innerHTML='<p class="sm">Sem datas identificadas nas peças.</p>';return}
+  const hoje=Date.now();const y0=new Date(Math.min(...ps.map(x=>x.pri))).getFullYear(),y1=new Date(hoje).getFullYear()+1;
+  const lo=+new Date(y0,0,1),hi=+new Date(y1,0,1),x=t=>((t-lo)/(hi-lo)*100).toFixed(3)+'%';
+  const passo=Math.max(1,Math.ceil((y1-y0)/10)),anos=[];for(let y=y0;y<=y1;y+=passo)anos.push(y);
+  const grade=anos.map(y=>`<i class="gy" style="left:${x(+new Date(y,0,1))}"></i>`).join('')+`<i class="hj" style="left:${x(hoje)}"></i>`;
+  el.innerHTML=`<div class="tla"><div></div><div>${anos.filter(y=>Math.abs(+new Date(y,0,1)-hoje)/(hi-lo)>.05).map(y=>`<span style="left:${x(+new Date(y,0,1))}">${y}</span>`).join('')}<span class="hjl" style="left:${x(hoje)}">hoje</span></div><div></div></div>`+ps.map(({p,pd,ult,pri})=>{
+    const pr=hoje-ult,velho=pr>365*864e5;
+    let ultLbl=-1e9;
+    const pts=pd.map(({d,t},i)=>{const u=i===pd.length-1,dec=DECIS.test(d.tipo||''),pos=(t-lo)/(hi-lo)*100;let lab='';
+      if((dec||u)&&pos-ultLbl>7){lab=`<b class="lb">${esc(ABR[d.tipo]||d.tipo||'Peça')}</b>`;ultLbl=pos}
+      return `<button class="ev ch${u?' u':''}${dec?' dc':''}" style="left:${x(t)}" data-f="${docs.indexOf(d)}" data-g="1" aria-label="${esc((d.tipo||'Peça')+' de '+br(d.data))}"><span class="tip">${esc(br(d.data))} · ${esc(d.tipo||'Peça')}<br><small>clique para abrir</small></span>${lab}</button>`}).join('');
+    return `<div class="tlr"><button data-k="${esc(p.k)}" title="${esc(p.nome)}">${esc(p.num||p.nome)}<small>${esc(p.parte||'')}${p.etapa>=0?' · '+esc(p.trilha[p.etapa]):''}</small></button><div class="tlx">${grade}<span class="ln" style="left:${x(pri)};width:calc(${x(ult)} - ${x(pri)})"></span><span class="ln2" style="left:${x(ult)};width:calc(${x(hoje)} - ${x(ult)})"></span>${pts}</div><div class="pz${velho?' v':''}"><span>${velho?'parado há':'último movimento há'}</span><br>${parado(pr)}</div></div>`}).join('');
+}
+
 /* ementa dos acórdãos e decisões */
 function ementa(p){
   for(let i=0;i<Math.min(p.length,6);i++){
@@ -503,14 +538,7 @@ function mostrar(){
   $('#gV').innerHTML=comV.length?comV.map(p=>`<div class="vl"><button data-k="${esc(p.k)}">${esc(p.num||p.nome)}<small style="display:block;font-weight:400;color:var(--mut);font-size:11.5px">${esc(p.parte||'')}</small></button><span><i style="width:${Math.max(2,p.valor.v/mv*100)}%"></i></span><span>${brlC(p.valor.v)}</span></div>`).join('')+(tot?`<div class="vl" style="border-top:1.5px solid var(--line);padding-top:8px;margin-top:4px"><b>Total</b><span></span><span>${brlC(tot)}</span></div>`:''):'<p class="sm">Nenhum valor identificado.</p>';
   $('#gAl').innerHTML=als.length?`<div class="al"><h3>Prazos mencionados nas peças · conferir</h3>${als.slice(0,8).map(a=>`<div><b>${esc(a.p.num||a.p.nome)}</b><span class="sm">${esc(a.d.tipo||'Peça')} de ${esc(br(a.d.data)||'data não identificada')} · <b style="color:var(--acc)">${a.dias} dias</b></span><p>…${esc(a.txt)}…</p><button class="ch" data-f="${res.docs.indexOf(a.d)}" data-g="${a.pg}">p. ${a.pg} ↗</button></div>`).join('')}</div>`:'';
   // linha do tempo geral
-  const ds=docs.filter(d=>d.data).map(d=>+new Date(d.data));
-  if(ds.length){
-    let lo=Math.min(...ds),hi=Math.max(...ds);const y0=new Date(lo).getFullYear(),y1=new Date(hi).getFullYear()+1;lo=+new Date(y0,0,1);hi=+new Date(y1,0,1);
-    const x=t=>((t-lo)/(hi-lo)*100).toFixed(2)+'%';
-    const anos=[];const passo=Math.max(1,Math.ceil((y1-y0)/8));for(let y=y0;y<=y1;y+=passo)anos.push(y);
-    $('#gL').innerHTML=procs.filter(p=>p.ds.some(d=>d.data)).map(p=>{const pd=p.ds.filter(d=>d.data),ts=pd.map(d=>+new Date(d.data));const a=Math.min(...ts),b=Math.max(...ts);
-      return `<div class="tlr"><button data-k="${esc(p.k)}" title="${esc(p.nome)}">${esc(p.num||p.nome)}<small>${esc(p.parte||'')}</small></button><div class="tlx"><span class="ln" style="left:${x(a)};width:calc(${x(b)} - ${x(a)})"></span>${pd.map((d,i)=>`<button class="pt ch${+new Date(d.data)===b?' u':''}" style="left:${x(+new Date(d.data))}" data-f="${docs.indexOf(d)}" data-g="1" title="${esc(br(d.data))} · ${esc(d.tipo||'Peça')}"></button>`).join('')}</div></div>`}).join('')+`<div class="tla"><div></div><div>${anos.map(y=>`<span style="left:${x(+new Date(y,0,1))}">${y}</span>`).join('')}</div></div>`;
-  }else $('#gL').innerHTML='<p class="sm">Sem datas identificadas nas peças.</p>';
+  desenharTL();
   barras($('#gT'),[...tesC].sort((a,b)=>b[1]-a[1]).slice(0,8),'',' proc.');
   barras($('#gR'),[...glob.values()].map(r=>[r.nome,r.procs.reduce((a,x)=>a+x.n,0)]).sort((a,b)=>b[1]-a[1]).slice(0,8),'o',' pág.');
   $('#nC').textContent=new Set(procs.map(p=>p.parte||'?')).size;$('#nP').textContent=procs.length;$('#nT').textContent=new Set(procs.flatMap(p=>[...p.teses.keys()])).size;$('#nR').textContent=glob.size;
