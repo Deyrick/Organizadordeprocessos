@@ -12,13 +12,14 @@ Página para organizar pastas de processos judiciais e administrativos (Receita/
    - **Mapa de teses:** matriz de processos × teses tributárias.
    - **Referências:** leis, súmulas e temas citados, com link e as páginas onde aparecem.
    - **Busca no texto:** busca em todos os PDFs, com visualizador que abre na página.
-3. **Baixar pasta organizada (.zip):** uma pasta por processo, com as peças renomeadas por data e tipo, uma ficha HTML por processo e um índice geral com links para a lei e para a página do PDF.
+3. **Comparar com anterior:** o zip traz um `registro.json`. Na próxima leitura, carregue esse arquivo para ver peças novas, mudanças de fase e prazos novos.
+4. **Baixar pasta organizada (.zip):** uma pasta por processo, com as peças renomeadas por data e tipo, uma ficha HTML por processo e um índice geral com links para a lei e para a página do PDF.
 
 ## Limitações
 
 - A leitura é feita por regras (expressões regulares), não por IA. Número do processo, tipo de peça, data, valores, prazos e teses são **estimativas para conferência**: confira sempre na peça (todo item tem link para a página).
 - Prazos não são calculados, apenas sinalizados quando mencionados no texto.
-- PDFs escaneados (só imagem) entram organizados, mas sem leitura de texto.
+- PDFs escaneados e imagens podem ser lidos pelo botão "Ler escaneados" (OCR gratuito no navegador, mais lento). Esse recurso funciona na versão do GitHub Pages.
 
 ## Publicação
 
