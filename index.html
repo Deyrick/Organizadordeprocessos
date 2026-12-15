@@ -37,7 +37,7 @@ header{background:var(--g);color:#fff}header .w{padding-block:20px}.hd{display:f
 .st3 li{padding:16px;border-right:1.5px solid var(--line);font-size:14px;color:var(--mut);counter-increment:s}.st3 li:last-child{border-right:0}
 .st3 li b{display:block;color:var(--ink);font:600 16px "Inter Tight",Inter,system-ui,sans-serif;margin-bottom:4px}.st3 li b::before{content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;background:var(--g);color:#fff;margin-right:8px;font-size:13px}
 </style>
-<header><div class="w hd"><div><h1>Organizador de processos</h1><p>Processos judiciais e administrativos, organizados e consultáveis.</p></div><div class="hb"><span>100% local</span><span>sem crédito</span><span>sem cadastro</span></div></div></header>
+<header><div class="w hd"><div><h1>Organizador de processos</h1><p>Processos judiciais e administrativos, organizados e consultáveis.</p></div><div class="hb"><span>Leitura local</span><span>Sem crédito</span><span>Sem cadastro</span></div></div></header>
 <main class="w">
 <div id="ini"><div class="hero"><div class="ht"><b>Escolha a pasta dos processos</b><p id="iniP">A página separa as peças por processo, identifica a fase, os valores e as teses e cataloga as leis citadas, com link para a página exata do PDF.</p><div class="ha"><button class="pri" id="bD">Escolher pasta</button><span class="sm">ou arraste a pasta até aqui</span><span class="acts"><button id="bL" title="Limpar a tela e escolher outra pasta">Limpar</button><button id="bCsv" title="Planilha com todos os processos">Planilha .csv</button><button class="pri" id="bZ">Baixar pasta .zip</button></span></div><p class="priv">Os arquivos são lidos neste computador e não são enviados para lugar nenhum.</p></div><svg class="ilu" viewBox="0 0 360 260" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="M40 70h80l14 14h170v150H40z" fill="#fff"/><path d="M40 98h264" />
@@ -124,7 +124,7 @@ input[type=search]{width:100%;min-height:46px;padding:0 12px;border:1.5px solid 
 <section class="bl"><div class="blh"><h3>Valor em discussão</h3><span class="lg">estimado · conferir na peça</span></div><div id="gV"></div></section>
 </div>
 <div id="gAl"></div>
-<section class="bl" style="margin-top:22px"><div class="blh"><h3>Linha do tempo de todos os processos</h3><span class="lg"><i class="g"></i>peça <i class="o"></i>mais recente</span></div><div id="gL" class="tlg"></div></section>
+<section class="bl" style="margin-top:22px"><div class="blh"><h3>Linha do tempo de todos os processos</h3><span class="lg"><i style="background:var(--ink);width:8px;height:8px"></i>peça <i class="o" style="width:8px;height:8px"></i>mais recente · clique para abrir</span></div><div id="gL" class="tlg"></div></section>
 <div class="dois">
 <section class="bl"><div class="blh"><h3>Teses mais frequentes</h3><button class="lk" data-ir="teses">ver mapa →</button></div><div id="gT"></div></section>
 <section class="bl"><div class="blh"><h3>Normas mais citadas</h3><button class="lk" data-ir="refs">ver todas →</button></div><div id="gR"></div></section>
@@ -140,6 +140,53 @@ input[type=search]{width:100%;min-height:46px;padding:0 12px;border:1.5px solid 
 <div style="height:60px"></div>
 </main>
 
+<style>
+/* ===== camada sóbria ===== */
+:root{--hl:#d6dcd8;--hl2:#eceff0}
+body{background:#fbfbfa}
+header{background:#fbfbfa;color:var(--ink);border-bottom:1px solid var(--ink)}header .w{padding-block:22px 16px}
+header h1{font:600 26px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;color:var(--ink)}header h1::before{content:"";display:inline-block;width:10px;height:10px;background:var(--g);margin-right:10px;vertical-align:3px}
+header p{color:var(--mut);opacity:1;font-size:14px}.hb span{border:0;padding:0 0 0 12px;font-weight:500;color:var(--mut);font-size:12.5px}.hb span+span::before{content:"·";margin-right:12px}
+#ini{background:#fff;border:1px solid var(--hl)}#ini.mini{background:transparent;border:0;border-bottom:1px solid var(--hl);padding:14px 0}
+#ini.mini .acts button,#ini.mini #bD{background:none;border:0;min-height:36px;padding:0 6px;font-weight:600;font-size:14px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--hl);text-underline-offset:4px}
+#ini.mini .acts button:hover,#ini.mini #bD:hover{text-decoration-color:var(--ink)}
+#ini.mini #bZ{background:var(--g);color:#fff;text-decoration:none;padding:0 16px;border:0}
+.st3{border:0;border-top:1px solid var(--hl)}.st3 li{border-right:1px solid var(--hl)}
+.st3 li b::before{background:none;color:var(--g);border:1px solid var(--g);width:20px;height:20px;font-size:12px}
+.tb{background:#fbfbfa;border-bottom:1px solid var(--hl);padding:6px 0 0;margin-bottom:26px}
+.tabs button{border:0;background:none;min-height:42px;padding:0 14px;font-weight:500;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button:first-child{padding-left:0}.tabs button:hover{color:var(--ink)}
+.tabs button.on{background:none;color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.tabs em{background:none;color:var(--mut);padding:0;margin-left:5px;font-weight:400}.tabs button.on em{background:none;color:var(--mut)}.tabs kbd{display:none}
+.man{font-weight:600;font-size:clamp(21px,2.4vw,27px)}
+.kp4{border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--hl)}.kp4 div{border-right:1px solid var(--hl);padding:14px 18px 14px 0;margin-right:18px}.kp4 div:last-child{margin-right:0}
+.kp4 b{font-weight:600;font-size:30px;color:var(--ink)}.kp4 div.at b{color:var(--acc)}
+.bl{border-top:1px solid var(--ink)}.blh h3{color:var(--ink)!important;font-weight:600;font-size:15px}
+.tab h3{color:var(--ink)}
+.lk{border:0;background:none;padding:0;min-height:0;font-weight:500;color:var(--g)}.lk:hover{text-decoration:underline}
+.br i,.vl i{height:6px!important;background:var(--g)!important}.br.o i{background:#9aa39e!important}.br{margin-bottom:9px}
+.trl span{border-top-width:3px;background:none;min-height:0;padding:5px 4px 0}.trl span.ok{background:none}.trl span.on{outline:0;background:none;color:var(--acc)}
+.trl.mini span{height:4px;border-top-width:4px}
+.al{border:0;border-left:2px solid var(--acc);margin-top:26px;background:#fff}.al h3{background:none;color:var(--acc)!important;padding:10px 16px 4px;font-size:14px}.al div{border-top:1px solid var(--hl2);padding:10px 16px}
+.bd{background:none!important;color:var(--mut)!important;border:1px solid var(--hl);font-weight:500;padding:0 5px}
+/* links no lugar de botões */
+button.ch{border:0;background:none;padding:0 2px;min-height:0;margin:0 6px 0 0;font-weight:500;color:var(--g);text-decoration:underline;text-decoration-color:#b8cdbf;text-underline-offset:3px}
+button.ch:hover{background:none;color:var(--ink);text-decoration-color:var(--ink)}
+.pgb{min-width:0;margin:0 2px}.cg{gap:0;margin-right:16px}.cgn{margin-right:6px}
+.tsc{border:0;padding:0;color:var(--ink);font-weight:600;margin-right:10px}.tsc::before{content:"";width:6px;height:6px;background:var(--g);display:inline-block;margin-right:6px}
+.dp{border:1px solid var(--hl);background:#fff}.dp .c{background:#fff;color:var(--ink);border-bottom:1px solid var(--ink)}.dp .c small{color:var(--mut);opacity:1}.dp .c h2{font-weight:600}
+.dp .s+.s,.ks{border-color:var(--hl)}.ks div{border-color:var(--hl2)}.ks b{font-weight:600}
+.lp button{border:0;border-bottom:1px solid var(--hl);background:none}.lp button:last-child{border-bottom:1px solid var(--hl)}.lp button.on{background:#fff;box-shadow:inset 2px 0 var(--ink)}
+.cl{border:1px solid var(--hl);background:#fff}.cl h3{background:none;color:var(--ink)!important;border-bottom:1px solid var(--ink)}
+.rf{border:0;border-bottom:1px solid var(--hl);padding:14px 0;background:none}.rf:last-child{border-bottom:1px solid var(--hl)}
+input[type=search],.ord select{border:1px solid var(--hl);background:#fff}input[type=search]:focus{border-color:var(--ink);outline:0}
+.tl{border-left:1px solid var(--ink)}.tl div::before{width:9px;height:9px;left:-5px;top:9px;border:0;background:var(--ink)}.tl b{color:var(--ink)}
+#bPr{border:0;background:none;text-decoration:underline;font-weight:500}
+.mt span.q0{background:#f1f3f2}
+.tlx button.pt{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border:0;box-shadow:none;background:var(--ink)}.tlx button.pt.u{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;box-shadow:none}.tlx .ln{opacity:.2;background:var(--ink);height:1px}
+.warn{background:none;border-left:2px solid var(--acc);padding:6px 12px}
+#pg{border:1px solid var(--hl);border-top:0;background:#fff}.rg{height:8px;border:0;background:var(--hl2)}.rg::after{display:none}.rg i{background:var(--g);animation:none;border-right:0}.big{font-weight:600;font-size:clamp(30px,5vw,40px)}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 {
@@ -380,7 +427,7 @@ function mostrar(){
   $('#gF').innerHTML=comNum.length?comNum.map(p=>`<div class="fl2"><button data-k="${esc(p.k)}">${esc(p.num)}<small><em class="bd ${p.ad?'ad':''}">${p.ad?'Adm.':'Jud.'}</em>${esc(p.parte||'')}</small></button><div><div class="sm" style="font-size:12px;color:var(--ink);font-weight:600">${p.etapa>=0?esc(p.trilha[p.etapa]):'fase não identificada'}</div>${trilhaHTML(p,true)}</div></div>`).join(''):'<p class="sm">Nenhum processo com número.</p>';
   const comV=procs.filter(p=>p.valor).sort((a,b)=>b.valor.v-a.valor.v).slice(0,10),mv=Math.max(1,...comV.map(p=>p.valor.v));
   $('#gV').innerHTML=comV.length?comV.map(p=>`<div class="vl"><button data-k="${esc(p.k)}">${esc(p.num||p.nome)}<small style="display:block;font-weight:400;color:var(--mut);font-size:11.5px">${esc(p.parte||'')}</small></button><span><i style="width:${Math.max(2,p.valor.v/mv*100)}%"></i></span><span>${brlC(p.valor.v)}</span></div>`).join('')+(tot?`<div class="vl" style="border-top:1.5px solid var(--line);padding-top:8px;margin-top:4px"><b>Total</b><span></span><span>${brlC(tot)}</span></div>`:''):'<p class="sm">Nenhum valor identificado.</p>';
-  $('#gAl').innerHTML=als.length?`<div class="al"><h3>Prazos mencionados nas peças · conferir</h3>${als.slice(0,8).map(a=>`<div><b>${esc(a.p.num||a.p.nome)}</b><span class="sm">${esc(a.d.tipo||'Peça')} de ${esc(br(a.d.data)||'data não identificada')} · <b style="color:var(--acc)">${a.dias} dias</b></span><p>…${esc(a.txt)}…</p><button class="ch" data-f="${res.docs.indexOf(a.d)}" data-g="${a.pg}">abrir p. ${a.pg}</button></div>`).join('')}</div>`:'';
+  $('#gAl').innerHTML=als.length?`<div class="al"><h3>Prazos mencionados nas peças · conferir</h3>${als.slice(0,8).map(a=>`<div><b>${esc(a.p.num||a.p.nome)}</b><span class="sm">${esc(a.d.tipo||'Peça')} de ${esc(br(a.d.data)||'data não identificada')} · <b style="color:var(--acc)">${a.dias} dias</b></span><p>…${esc(a.txt)}…</p><button class="ch" data-f="${res.docs.indexOf(a.d)}" data-g="${a.pg}">p. ${a.pg} ↗</button></div>`).join('')}</div>`:'';
   // linha do tempo geral
   const ds=docs.filter(d=>d.data).map(d=>+new Date(d.data));
   if(ds.length){
@@ -430,9 +477,9 @@ function abrirP(p){pAtual=p;const el=$('#dP');if(!p){el.innerHTML='';return}
   const refs=[...p.refs.values()].sort((a,b)=>b.oc.length-a.oc.length||a.nome.localeCompare(b.nome));
   el.innerHTML=`<div class="prt" style="display:flex;justify-content:flex-end;padding:8px"><button id="bPr" style="min-height:36px;font-size:14px">Imprimir / salvar PDF</button></div><div class="c"><small>${p.num?(p.ad?'Processo administrativo':'Processo judicial'):'Agrupado pela pasta'} · ${esc(per(p))}</small><h2>${esc(p.num||p.nome)}</h2>${p.parte?`<div>${esc(p.parte)}</div>`:''}</div><div class="s"><h3>Fase atual: ${p.etapa>=0?esc(p.trilha[p.etapa]):'não identificada'}</h3>${trilhaHTML(p)}${p.etapaDoc?`<p class="sm" style="margin:4px 0 0">Pela peça mais recente identificada: ${esc(p.etapaDoc.tipo)} de ${esc(br(p.etapaDoc.data)||'data não identificada')}.</p>`:''}</div><div class="ks"><div><b>${p.valor?brlC(p.valor.v):'—'}</b>${p.valor?esc(p.valor.rot||'maior valor citado'):'valor'}</div><div><b>${p.ds.length}</b>peças</div><div><b>${p.ds.reduce((a,d)=>a+(d.pags||0),0)}</b>páginas</div><div><b>${refs.length}</b>referências</div><div><b>${esc(per(p)||'—')}</b>período</div></div>
   ${p.teses.size?`<div class="s"><h3>Teses identificadas</h3>${[...p.teses].map(([n,o])=>`<div style="margin-bottom:6px"><span class="tsc">${esc(n)}</span>${o.map(x=>chips(x.d,x.pags,6)).join('')}</div>`).join('')}</div>`:''}
-  ${p.alertas.length?`<div class="s"><h3 style="color:var(--acc)">Pontos de atenção (conferir)</h3>${p.alertas.map(a=>`<div style="font-size:14px;margin-bottom:8px"><b>${esc(a.d.tipo||'Peça')} ${esc(br(a.d.data))}</b>${a.dias?` · prazo de ${a.dias} dias mencionado`:' · intimação/ciência'} <button class="ch" data-f="${res.docs.indexOf(a.d)}" data-g="${a.pg}">abrir p. ${a.pg}</button><div class="sm">…${esc(a.txt)}…</div></div>`).join('')}</div>`:''}
-  ${p.valor?`<div class="s"><h3>Valores citados</h3><div class="vbx"><b>${brl(p.valor.v)}</b><span class="sm">${esc(p.valor.rot||'maior valor citado')} · ${esc(p.valor.d.tipo||'')}</span><button class="ch" data-f="${res.docs.indexOf(p.valor.d)}" data-g="${p.valor.pg}">conferir p. ${p.valor.pg}</button></div></div>`:''}
-  <div class="s"><h3>Peças em ordem cronológica</h3><div class="tl">${p.ds.map(d=>`<div><b>${esc(br(d.data)||'sem data')}</b>${esc(d.tipo||'Documento')} <span class="sm">· ${d.pags||'?'} pág. · ${esc(d.cam.split('/').pop())}</span> <button class="ch" data-f="${res.docs.indexOf(d)}" data-g="1">abrir</button></div>`).join('')}</div></div>
+  ${p.alertas.length?`<div class="s"><h3 style="color:var(--acc)">Pontos de atenção (conferir)</h3>${p.alertas.map(a=>`<div style="font-size:14px;margin-bottom:8px"><b>${esc(a.d.tipo||'Peça')} ${esc(br(a.d.data))}</b>${a.dias?` · prazo de ${a.dias} dias mencionado`:' · intimação/ciência'} <button class="ch" data-f="${res.docs.indexOf(a.d)}" data-g="${a.pg}">p. ${a.pg} ↗</button><div class="sm">…${esc(a.txt)}…</div></div>`).join('')}</div>`:''}
+  ${p.valor?`<div class="s"><h3>Valores citados</h3><div class="vbx"><b>${brl(p.valor.v)}</b><span class="sm">${esc(p.valor.rot||'maior valor citado')} · ${esc(p.valor.d.tipo||'')}</span><button class="ch" data-f="${res.docs.indexOf(p.valor.d)}" data-g="${p.valor.pg}">conferir na p. ${p.valor.pg} ↗</button></div></div>`:''}
+  <div class="s"><h3>Peças em ordem cronológica</h3><div class="tl">${p.ds.map(d=>`<div><b>${esc(br(d.data)||'sem data')}</b>${esc(d.tipo||'Documento')} <span class="sm">· ${d.pags||'?'} pág. · ${esc(d.cam.split('/').pop())}</span> <button class="ch" data-f="${res.docs.indexOf(d)}" data-g="1">abrir ↗</button></div>`).join('')}</div></div>
   <div class="s"><h3>Referências citadas (${refs.length})</h3>${refs.length?refs.map(r=>`<div style="margin-bottom:10px"><a href="${esc(r.url)}" target="_blank" rel="noopener"><b>${esc(r.nome)} ↗</b></a> <span class="sm">${esc([...r.arts].join(' · '))}</span><div style="margin-top:4px">${r.oc.map(o=>chips(o.d,o.pags,6)).join('')}</div></div>`).join(''):'<p class="sm">Nenhuma referência identificada.</p>'}</div>`;
 }
 function listaR(){const q=norm($('#fR').value||'');const l=[...res.glob.values()].filter(r=>!q||norm(r.nome+' '+[...r.arts].join(' ')).includes(q)).sort((a,b)=>b.procs.length-a.procs.length||a.nome.localeCompare(b.nome));
@@ -448,7 +495,7 @@ function buscar(){const q=norm($('#fB').value.trim());const out=$('#lB');if(q.le
   out.innerHTML=hits.slice(0,200).map(h=>{const a=Math.max(0,h.j-90),b=h.j+q.length+110;const sn=h.t.slice(a,b).replace(/\s+/g,' ');const k=norm(sn).indexOf(q);
     const html=k>=0?esc(sn.slice(0,k))+'<mark>'+esc(sn.slice(k,k+q.length))+'</mark>'+esc(sn.slice(k+q.length)):esc(sn);
     const p=res.procs.find(p=>p.ds.includes(h.d));
-    return `<div class="hit"><b style="font-size:14px">${esc(p?.num||p?.nome||'')}</b> <span class="sm">· ${esc(h.d.tipo||h.d.cam.split('/').pop())}</span> <button class="ch" data-f="${res.docs.indexOf(h.d)}" data-g="${h.g}">abrir p. ${h.g}</button><p>…${html}…</p></div>`}).join('');
+    return `<div class="hit"><b style="font-size:14px">${esc(p?.num||p?.nome||'')}</b> <span class="sm">· ${esc(h.d.tipo||h.d.cam.split('/').pop())}</span> <button class="ch" data-f="${res.docs.indexOf(h.d)}" data-g="${h.g}">p. ${h.g} ↗</button><p>…${html}…</p></div>`}).join('');
 }
 /* limpar */
 $('#bL').onclick=()=>{
