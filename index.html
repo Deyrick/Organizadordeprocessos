@@ -186,6 +186,8 @@ input[type=search],.ord select{border:1px solid var(--hl);background:#fff}input[
 .tlx button.pt{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border:0;box-shadow:none;background:var(--ink)}.tlx button.pt.u{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;box-shadow:none}.tlx .ln{opacity:.2;background:var(--ink);height:1px}
 .warn{background:none;border-left:2px solid var(--acc);padding:6px 12px}
 #pg{border:1px solid var(--hl);border-top:0;background:#fff}.rg{height:8px;border:0;background:var(--hl2)}.rg::after{display:none}.rg i{background:var(--g);animation:none;border-right:0}.big{font-weight:600;font-size:clamp(30px,5vw,40px)}
+.clb{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;font:inherit}.clb span{font-size:13px;font-weight:500;color:var(--g)}.clb:hover span,.cl .cp button:hover{text-decoration:underline}
+.cl .cp button{color:var(--g)}.cl:hover{border-color:#9aa39e}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
@@ -445,12 +447,13 @@ function mostrar(){
   $('#res').style.display='block';$('#bZ').style.display=$('#bCsv').style.display=downloads?'':'none';const h0=location.hash.slice(1);aba($('#t-'+h0)?h0:'geral');
   $('.st3').style.display='none';$('#ini').classList.add('mini');$('.ht>b').textContent='Pasta lida ✓';$('#iniP').textContent=res.resumo;$('#bD').textContent='Escolher outra pasta';setTimeout(()=>{$('#pg').style.display='none'},1200);
 }
-document.addEventListener('click',e=>{const ir=e.target.closest('[data-ir]');if(ir){aba(ir.dataset.ir);return}const b=e.target.closest('#gF button[data-k],#gV button[data-k],#lC button[data-k],#gL .tlr>button[data-k]');if(b){abrirP(res.procs.find(p=>p.k===b.dataset.k));listaP();aba('procs');window.scrollTo(0,$('#res').offsetTop-10)}});
+document.addEventListener('click',e=>{const ir=e.target.closest('[data-ir]');if(ir){aba(ir.dataset.ir);return}
+  const cb=e.target.closest('button[data-cli]');if(cb){const c=cb.dataset.cli;$('#fP').value=c==='Parte não identificada'?'':c;listaP();const p=res.procs.find(p=>(p.parte||'Parte não identificada')===c);if(p){abrirP(p);listaP()}aba('procs');window.scrollTo(0,$('#res').offsetTop-10);return}const b=e.target.closest('#gF button[data-k],#gV button[data-k],#lC button[data-k],#gL .tlr>button[data-k]');if(b){abrirP(res.procs.find(p=>p.k===b.dataset.k));listaP();aba('procs');window.scrollTo(0,$('#res').offsetTop-10)}});
 function listaC(){
   const m=new Map();for(const p of res.procs){const c=p.parte||'Parte não identificada';if(!m.has(c))m.set(c,[]);m.get(c).push(p)}
   const cs=[...m].sort((a,b)=>(a[0]==='Parte não identificada')-(b[0]==='Parte não identificada')||b[1].length-a[1].length);
   $('#lC').innerHTML=cs.map(([c,ps])=>{const v=ps.reduce((a,p)=>a+(p.valor?p.valor.v:0),0);const ts=new Map();ps.forEach(p=>p.teses.forEach((o,n)=>ts.set(n,(ts.get(n)||0)+1)));
-    return `<div class="cl"><h3>${esc(c)}</h3><div class="cv"><div><b>${ps.length}</b>processo${ps.length>1?'s':''}</div><div><b>${v?brlC(v):'—'}</b>em discussão</div><div><b>${ts.size}</b>teses</div></div>${ps.map(p=>`<div class="cp"><button data-k="${esc(p.k)}">${esc(p.num||p.nome)}</button><small>${p.etapa>=0?esc(p.trilha[p.etapa]):''}${p.valor?' · '+brlC(p.valor.v):''}</small>${p.num?trilhaHTML(p,true):''}</div>`).join('')}${ts.size?`<div class="cp" style="border:0">${[...ts].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([n])=>`<span class="tsc">${esc(n)}</span>`).join('')}</div>`:''}</div>`}).join('');
+    return `<div class="cl"><h3><button class="clb" data-cli="${esc(c)}">${esc(c)} <span>ver processos →</span></button></h3><div class="cv"><div><b>${ps.length}</b>processo${ps.length>1?'s':''}</div><div><b>${v?brlC(v):'—'}</b>em discussão</div><div><b>${ts.size}</b>teses</div></div>${ps.map(p=>`<div class="cp"><button data-k="${esc(p.k)}">${esc(p.num||p.nome)} ↗</button><small>${p.etapa>=0?esc(p.trilha[p.etapa]):''}${p.valor?' · '+brlC(p.valor.v):''}</small>${p.num?trilhaHTML(p,true):''}</div>`).join('')}${ts.size?`<div class="cp" style="border:0">${[...ts].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([n])=>`<span class="tsc">${esc(n)}</span>`).join('')}</div>`:''}</div>`}).join('');
 }
 function mapaT(){
   const usadas=TESES.map(t=>t[0]).filter(n=>res.procs.some(p=>p.teses.has(n)));
