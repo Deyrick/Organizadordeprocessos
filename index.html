@@ -39,7 +39,7 @@ header{background:var(--g);color:#fff}header .w{padding-block:20px}.hd{display:f
 </style>
 <header><div class="w hd"><div><h1>Organizador de processos</h1><p>Processos judiciais e administrativos, organizados e consultáveis.</p></div><div class="hb"><span>Leitura local</span><span>Sem crédito</span><span>Sem cadastro</span></div></div></header>
 <main class="w">
-<div id="ini"><div class="hero"><div class="ht"><b>Escolha a pasta dos processos</b><p id="iniP">A página separa as peças por processo, identifica a fase, os valores e as teses e cataloga as leis citadas, com link para a página exata do PDF.</p><div class="ha"><button class="pri" id="bD">Escolher pasta</button><span class="sm">ou arraste a pasta até aqui</span><span class="acts"><button id="bL" title="Limpar a tela e escolher outra pasta">Limpar</button><button id="bCmp" title="Carregar o registro.json de uma leitura anterior">Comparar com anterior</button><input type="file" id="fCmp" accept=".json,application/json" hidden><button id="bCsv" title="Planilha com todos os processos">Planilha .csv</button><button class="pri" id="bZ">Baixar pasta .zip</button></span></div><p class="priv">Os arquivos são lidos neste computador e não são enviados para lugar nenhum.</p></div><svg class="ilu" viewBox="0 0 360 260" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<div id="ini"><div class="hero"><div class="ht"><b>Escolha a pasta dos processos</b><p id="iniP">A página separa as peças por processo, identifica a fase, os valores e as teses e cataloga as leis citadas, com link para a página exata do PDF.</p><div class="ha"><button class="pri" id="bD">Escolher pasta</button><span class="sm">ou arraste a pasta até aqui</span><span class="acts"><button id="bL" title="Limpar a tela e escolher outra pasta">Limpar</button><button id="bCsv" title="Planilha com todos os processos">Planilha .csv</button><button class="pri" id="bZ">Baixar pasta .zip</button></span></div><p class="priv">Os arquivos são lidos neste computador e não são enviados para lugar nenhum.</p></div><svg class="ilu" viewBox="0 0 360 260" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="M40 70h80l14 14h170v150H40z" fill="#fff"/><path d="M40 98h264" />
 <g transform="translate(70 40) rotate(-6)"><rect width="120" height="150" fill="#fff"/><path d="M14 22h70M14 36h92M14 48h86M14 60h92M14 72h60"/><path d="M14 96h50" stroke="#0f4d34" stroke-width="2.4"/><path d="M14 108h88M14 120h80"/><rect x="74" y="124" width="34" height="16" stroke="#c2410c"/></g>
 <g transform="translate(150 30) rotate(5)"><rect width="120" height="150" fill="#fff"/><path d="M14 20h56" stroke-width="2.4"/><path d="M14 36h92M14 48h92M14 60h70M14 80h92M14 92h84M14 104h92M14 116h50"/><path d="M96 0v26l7-6 7 6V0" fill="#0f4d34" stroke="#0f4d34"/></g>
@@ -310,7 +310,9 @@ async function rodar(itens){
     }catch(e){falhas.push(it.cam);docs.push({...it,ext:(it.cam.match(/\.[a-z0-9]+$/i)||[''])[0].toLowerCase(),tipo:'',data:'',num:'',pags:0,refs:new Map(),erro:true})}
   }
   prog('Organizando',`${docs.length} arquivos`,1);
-  res=organizar(docs);res.dup=dup;res.falhas=falhas;res.resumo=`${docs.length} arquivos lidos em ${Math.max(1,Math.round((Date.now()-t0)/1000))} s · nenhum crédito usado`;
+  res=organizar(docs);res.dup=dup;res.falhas=falhas;
+  try{const ant=JSON.parse(localStorage.getItem('org-registro')||'null');if(ant&&ant.docs&&ant.docs.some(x=>res.docs.some(d=>d.h===x.h)))comparar(ant)}catch{}
+  try{localStorage.setItem('org-registro',JSON.stringify(registro()))}catch{}res.resumo=`${docs.length} arquivos lidos em ${Math.max(1,Math.round((Date.now()-t0)/1000))} s · nenhum crédito usado`;
   mostrar();prog('Concluído ✓',`${docs.length} arquivos lidos em ${Math.max(1,Math.round((Date.now()-t0)/1000))} s · nenhum crédito usado`,1,true);
   $('#bD').disabled=false;
 }
@@ -436,6 +438,7 @@ async function lerEscaneados(){
   }
   const ant=res;res=organizar(res.docs);res.dup=ant.dup;res.falhas=ant.falhas;res.resumo=ant.resumo+` · ${alvo.length} escaneado${alvo.length>1?'s':''} lido${alvo.length>1?'s':''}`;res.antes=ant.antes;
   if(res.antes)comparar(res.antes);
+  try{localStorage.setItem('org-registro',JSON.stringify(registro()))}catch{}
   mostrar();prog('Escaneados lidos ✓',`${alvo.length} arquivo${alvo.length>1?'s':''} · nenhum crédito usado`,1,true);setTimeout(()=>{$('#pg').style.display='none'},2500);
 }
 
@@ -450,7 +453,7 @@ function comparar(r){
 }
 function novHTML(){const n=res.nov;if(!n)return '';const q=n.docs.length+n.fase.length+n.prazos.length;
   const dt=new Date(n.em).toLocaleDateString('pt-BR');
-  return `<div class="nov"><h3>Desde a leitura de ${dt}</h3>${q?`<p>${n.docs.length} peça${n.docs.length!==1?'s':''} nova${n.docs.length!==1?'s':''}${n.procs.length?` (${n.procs.length} processo${n.procs.length>1?'s':''} novo${n.procs.length>1?'s':''})`:''} · ${n.fase.length} mudança${n.fase.length!==1?'s':''} de fase · ${n.prazos.length} prazo${n.prazos.length!==1?'s':''} novo${n.prazos.length!==1?'s':''}</p><ul>${n.fase.map(x=>`<li><b>${esc(x.p.num||x.p.nome)}</b> passou de ${esc(x.de||'—')} para <b>${esc(x.p.trilha[x.p.etapa])}</b></li>`).join('')}${n.docs.slice(0,12).map(d=>{const p=res.procs.find(p=>p.ds.includes(d));return `<li>Nova peça: <b>${esc(d.tipo||'Documento')}</b> ${esc(br(d.data))} em ${esc(p?.num||p?.nome||'')} <button class="ch" data-f="${res.docs.indexOf(d)}" data-g="1">abrir ↗</button></li>`}).join('')}${n.docs.length>12?`<li class="sm">+${n.docs.length-12} peças novas</li>`:''}</ul>`:'<p>Nada mudou: nenhuma peça nova, mudança de fase ou prazo novo.</p>'}</div>`}
+  return `<div class="nov"><h3>O que mudou desde a última leitura desta pasta (${dt})</h3>${q?`<p>${n.docs.length} peça${n.docs.length!==1?'s':''} nova${n.docs.length!==1?'s':''}${n.procs.length?` (${n.procs.length} processo${n.procs.length>1?'s':''} novo${n.procs.length>1?'s':''})`:''} · ${n.fase.length} mudança${n.fase.length!==1?'s':''} de fase · ${n.prazos.length} prazo${n.prazos.length!==1?'s':''} novo${n.prazos.length!==1?'s':''}</p><ul>${n.fase.map(x=>`<li><b>${esc(x.p.num||x.p.nome)}</b> passou de ${esc(x.de||'—')} para <b>${esc(x.p.trilha[x.p.etapa])}</b></li>`).join('')}${n.docs.slice(0,12).map(d=>{const p=res.procs.find(p=>p.ds.includes(d));return `<li>Nova peça: <b>${esc(d.tipo||'Documento')}</b> ${esc(br(d.data))} em ${esc(p?.num||p?.nome||'')} <button class="ch" data-f="${res.docs.indexOf(d)}" data-g="1">abrir ↗</button></li>`}).join('')}${n.docs.length>12?`<li class="sm">+${n.docs.length-12} peças novas</li>`:''}</ul>`:'<p>Nada mudou: nenhuma peça nova, mudança de fase ou prazo novo.</p>'}</div>`}
 
 /* pendências de leitura (para calibrar) */
 function pendHTML(){
@@ -535,8 +538,6 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)aba(b.dataset.t)}
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(res&&$('#t-'+t))aba(t,true)});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&res&&!/input|select|textarea/i.test(document.activeElement.tagName)&&$('#vw').hidden){e.preventDefault();aba('busca')}});
 document.addEventListener('click',e=>{if(e.target.id==='bOcr')lerEscaneados();const c=e.target.closest('.cpE');if(c){navigator.clipboard.writeText(c.dataset.t).then(()=>{c.textContent='copiado ✓'}).catch(()=>{})}});
-$('#bCmp').onclick=()=>$('#fCmp').click();
-$('#fCmp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!res)return;try{const r=JSON.parse(await f.text());if(!r.docs||!r.procs)throw 0;comparar(r);mostrar();aba('geral')}catch{prog('Arquivo inválido','escolha o registro.json que veio no zip anterior',0)}};
 $('#bCsv').onclick=async()=>{if(!res)return;const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const linhas=[['Processo','Tipo','Parte','Fase atual','Valor estimado (R$)','Rótulo do valor','Peças','Primeira peça','Última peça','Teses','Referências']].concat(res.procs.map(p=>{const ds=[...p.datas].sort();return [p.num||p.nome,p.num?(p.ad?'Administrativo':'Judicial'):'',p.parte,p.etapa>=0?p.trilha[p.etapa]:'',p.valor?p.valor.v.toFixed(2).replace('.',','):'',p.valor?.rot||'',p.ds.length,br(ds[0]),br(ds[ds.length-1]),[...p.teses.keys()].join('; '),[...p.refs.values()].map(r=>r.nome).join('; ')]}));
   const csv='﻿'+linhas.map(l=>l.map(q).join(';')).join('\r\n');
@@ -640,8 +641,7 @@ $('#bZ').onclick=async()=>{
   try{
     prog('Montando o .zip','pode levar um pouco em pastas grandes',0.5);
     const {downloadZip}=await import('https://cdn.jsdelivr.net/npm/client-zip@2.4.5/index.js');
-    const fs=montarArquivos();fs.push({name:'Processos organizados/registro.json',input:JSON.stringify(registro())});
-    const blob=await downloadZip(fs).blob();
+    const blob=await downloadZip(montarArquivos()).blob();
     prog('Pasta pronta','confirme o download',1,true);
     await downloads.save({filename:`Processos organizados ${new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')}.zip`,data:blob});
     prog('Baixado ✓','extraia o .zip e abra "Abrir aqui - Indice.html"',1,true);
