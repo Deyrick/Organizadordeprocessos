@@ -680,27 +680,44 @@ function relatorioHTML(comLinks){
   const usadas=TESES.map(t=>t[0]).filter(n=>P.some(p=>p.teses.has(n)));
   const cor=n=>n>=6?'#0f4d34':n>=3?'#2f7a57':n>=2?'#5fa07e':'#9cc5af';
   const glob=[...res.glob.values()].sort((a,b)=>b.procs.length-a.procs.length||a.nome.localeCompare(b.nome));
-  const css=`@page{size:A4;margin:16mm 15mm 18mm}*{box-sizing:border-box}body{margin:0;font:10.5pt/1.5 Inter,"Segoe UI",system-ui,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.pg{max-width:190mm;margin:0 auto;padding:10mm 0}h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.15;margin:0}
-h2{font-size:15pt;border-top:1.2pt solid #111;padding-top:7pt;margin:0 0 10pt}h3{font-size:11.5pt;margin:14pt 0 6pt}
-.sec{break-before:page;padding-top:2mm}.sec.c{break-before:auto;margin-top:12mm}
-.capa{min-height:250mm;display:flex;flex-direction:column;justify-content:space-between;border-top:3pt solid #0f4d34;padding-top:10mm}
-.capa .t{font:600 22pt/1.15 "Inter Tight",Inter,sans-serif;margin:30mm 0 4mm}.capa .s{color:#555;font-size:11pt}.capa .f{font-size:9.5pt;color:#555;border-top:.6pt solid #111;padding-top:4mm}
-.man{font:600 14pt/1.35 "Inter Tight",Inter,sans-serif;margin:0 0 10pt}.man em{font-style:normal;color:#0f4d34}.man i{font-style:normal;color:#c2410c}
-.kp{display:grid;grid-template-columns:repeat(4,1fr);border-top:.8pt solid #111;border-bottom:.6pt solid #ccc;margin-bottom:12pt}.kp div{padding:7pt 8pt 7pt 0}.kp b{display:block;font:600 17pt/1.1 "Inter Tight",Inter,sans-serif}.kp span{font-size:8.5pt;color:#555}.kp .a b{color:#c2410c}
-table{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:8pt}th{text-align:left;font-weight:600;color:#555;font-size:8pt;border-bottom:.8pt solid #111;padding:4pt 5pt}td{padding:4pt 5pt;border-bottom:.4pt solid #d6dcd8;vertical-align:top}tr{break-inside:avoid}
-.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.m{color:#666;font-size:8.5pt}.v{color:#c2410c;font-weight:600}
-.bar{height:6pt;background:#0f4d34;display:block;min-width:2pt}
-.trl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2pt;margin:4pt 0 2pt}.trl span{font-size:7.5pt;padding:3pt 3pt 0;border-top:3pt solid #d6dcd8;color:#999}.trl span.ok{border-top-color:#0f4d34;color:#111}.trl span.on{border-top-color:#c2410c;color:#c2410c;font-weight:700}
-.al{border-left:2pt solid #c2410c;padding:4pt 8pt;margin-bottom:6pt;break-inside:avoid}.al .m{display:block}
-.cl{border-top:.8pt solid #111;padding-top:6pt;margin-bottom:12pt;break-inside:avoid}
-.mt{border-collapse:separate;border-spacing:2pt;width:auto}.mt td{border:0;padding:0;text-align:center;font-size:8pt;font-weight:700;color:#fff;width:16pt;height:16pt}.mt td.n0{background:#f1f3f2}.mt td.nm{color:#111;text-align:left;font-weight:600;white-space:nowrap;padding-right:6pt;width:auto}
-.mt th{border:0;height:95pt;vertical-align:bottom;padding:0;width:16pt}.mt th div{transform:rotate(-60deg);transform-origin:left bottom;white-space:nowrap;width:16pt;translate:9pt -2pt;font-size:7.5pt;color:#111}
-.fx{break-before:page}.fx .hd{border-top:2pt solid #0f4d34;padding-top:6pt}.fx .hd small{color:#555}.fx .hd h2{border:0;padding:0;margin:2pt 0 0;font-size:16pt}
-.ks{display:grid;grid-template-columns:repeat(4,1fr);border-top:.6pt solid #ccc;border-bottom:.6pt solid #ccc;margin:8pt 0}.ks div{padding:5pt 6pt 5pt 0;font-size:8pt;color:#555}.ks b{display:block;font:600 12pt "Inter Tight",Inter,sans-serif;color:#111}
-blockquote{margin:0 0 8pt;padding:4pt 0 4pt 9pt;border-left:1.5pt solid #0f4d34;font-size:9.5pt;break-inside:avoid}
-.tg{display:inline-block;margin:0 10pt 3pt 0;font-weight:600}.tg::before{content:"";display:inline-block;width:5pt;height:5pt;background:#0f4d34;margin-right:4pt;vertical-align:1pt}
-a{color:#0f4d34}.noprint{position:sticky;top:0;background:#fbfbfa;border-bottom:1px solid #ccc;padding:10px;text-align:center;font:14px Inter,sans-serif}.noprint button{font:600 14px Inter,sans-serif;padding:8px 18px;background:#0f4d34;color:#fff;border:0;cursor:pointer}
+  const css=`@page{size:A4;margin:12mm 12mm 14mm}*{box-sizing:border-box}
+:root{--acc:#0c6b45;--soft:#e4f1ea;--ink:#101513;--mut:#55635c;--line:#d3ddd7;--grid:#e3ede8;--bg:#f6f9f7;--bad:#b3261e;--disp:'Bebas Neue','Arial Narrow',Impact,sans-serif;--body:'Archivo',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font:400 9.5pt/1.5 var(--body);color:var(--ink);background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/5mm 5mm,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/5mm 5mm,var(--bg)}
+.pg{max-width:186mm;margin:0 auto;padding:6mm 0}
+h1,h2,h3{font-family:var(--disp);font-weight:400;letter-spacing:.03em;text-transform:uppercase;line-height:1.05;margin:0}
+.sec,.fx{background:#fff;border:1px solid var(--ink);border-top-width:3px;padding:5mm 5.5mm;margin-bottom:5mm}
+.sec{break-before:page}.sec.c{break-before:auto}
+h2{font-size:20pt;display:flex;align-items:center;gap:2.4mm;border-bottom:1px solid var(--ink);padding-bottom:1.8mm;margin-bottom:3.5mm}h2::before{content:"";width:3mm;height:3mm;background:var(--acc);flex:none}
+h3{font-size:13pt;margin:4.5mm 0 2mm;display:flex;align-items:center;gap:2mm}h3::before{content:"";width:2.2mm;height:2.2mm;background:var(--acc);flex:none}
+.capa{min-height:268mm;display:flex;flex-direction:column;background:#fff;border:1px solid var(--ink)}
+.capa .brand{background:var(--ink);color:#fff;padding:8mm 10mm 6mm}.capa .brand i{display:block;width:12mm;height:1.4mm;background:#2fa873;margin-bottom:3mm}.capa .brand b{font:400 13pt/1 var(--disp);letter-spacing:.14em;display:block}.capa .brand span{font:400 8pt var(--mono);color:#b9c7c0}
+.capa .ci{padding:14mm 10mm 0;flex:1;display:flex;flex-direction:column}
+.capa .t{font:400 40pt/.95 var(--disp);letter-spacing:.02em;text-transform:uppercase;margin:0 0 4mm}.capa .t em{font-style:normal;color:var(--acc)}
+.capa .s{color:var(--mut);font-size:11pt;max-width:120mm}
+.capa figure{margin:12mm auto 0;width:120mm;border:1px solid var(--ink);border-top-width:3px;background:#fff;padding:6mm}.capa figure svg{width:100%;height:auto;display:block}
+.capa figcaption{font-size:9pt;color:var(--acc);font-weight:600;margin-top:3mm;text-align:center}
+.capa .f{margin:auto 10mm 8mm;border-top:2px solid var(--ink);padding-top:2.4mm;display:flex;justify-content:space-between;font:400 8pt var(--mono);color:var(--mut)}
+.man{font:400 17pt/1.15 var(--disp);letter-spacing:.02em;text-transform:uppercase;margin:0 0 4mm}.man em{font-style:normal;color:var(--acc)}.man i{font-style:normal;color:var(--bad)}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ink);border-top-width:3px;margin-bottom:4mm}.kp div{padding:2.6mm 3.2mm;border-right:1px solid var(--ink)}.kp div:last-child{border-right:0}
+.kp b{display:block;font:400 24pt/1 var(--disp);letter-spacing:.01em}.kp span{font-size:7pt;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}.kp .a b{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:8.8pt;margin-bottom:2mm}th{text-align:left;font:400 10pt var(--disp);letter-spacing:.07em;text-transform:uppercase;border-bottom:1px solid var(--ink);padding:1.6mm 2mm 1.6mm 0}
+td{padding:1.6mm 2mm 1.6mm 0;border-bottom:1px solid var(--line);vertical-align:top}tr{break-inside:avoid}td:first-child{font-weight:600}
+.n{text-align:right;white-space:nowrap;font-family:var(--mono);font-size:8.5pt}.m{color:var(--mut);font-size:8pt;font-weight:400}.v{color:var(--bad);font-weight:600}
+td b,.mono{font-family:var(--mono);font-weight:500}
+.bar{height:3mm;background:#0b6b43;display:block;min-width:.6mm}
+.trl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.8mm;margin:1.5mm 0}.trl span{font-size:7pt;padding:1mm .8mm 0;border-top:1.2mm solid var(--line);color:#9aa39e}.trl span.ok{border-top-color:var(--acc);color:var(--ink)}.trl span.on{border-top-color:var(--bad);color:var(--bad);font-weight:700}
+.al{border:1px solid var(--bad);border-left-width:5px;padding:2mm 3mm;margin-bottom:2mm;break-inside:avoid}.al .m{display:block;margin-top:.6mm}
+.cl{border-top:1px solid var(--ink);padding-top:2mm;margin-bottom:4mm;break-inside:avoid}.cl h3{margin-top:0}
+.mt{border-collapse:separate;border-spacing:1.2mm;width:auto}.mt td{border:0;padding:0;text-align:center;font:500 7.5pt var(--mono);color:#fff;width:6mm;height:6mm;vertical-align:middle}.mt td.n0{background:#eef2ef}.mt td.nm{color:var(--ink);text-align:left;font:500 8pt var(--mono);white-space:nowrap;padding-right:3mm;width:auto}
+.mt th{border:0;height:34mm;vertical-align:bottom;padding:0;width:6mm}.mt th div{transform:rotate(-60deg);transform-origin:left bottom;white-space:nowrap;width:6mm;translate:3.5mm -1mm;font:600 7pt var(--body);text-transform:none;letter-spacing:0}
+.fx{break-before:page}.fx .hd{border-bottom:2px solid var(--ink);padding-bottom:2.5mm;margin-bottom:3mm}.fx .hd::before{content:"";display:block;width:15mm;height:1.4mm;background:var(--acc);margin-bottom:2mm}
+.fx .hd small{font:400 8pt var(--mono);color:var(--mut)}.fx .hd h2{border:0;padding:0;margin:1mm 0 0;font-size:26pt;display:block}.fx .hd h2::before{display:none}
+.ks{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ink);border-top-width:3px;margin:3mm 0}.ks div{padding:2mm 2.6mm;font-size:7pt;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);border-right:1px solid var(--ink)}.ks div:last-child{border-right:0}.ks b{display:block;font:400 15pt/1.05 var(--disp);color:var(--ink);letter-spacing:.01em;text-transform:uppercase}
+blockquote{margin:0 0 3mm;padding:2.4mm 3.2mm;border-left:4px solid var(--acc);background:var(--soft);font-size:9pt;break-inside:avoid}
+.tg{display:inline-block;margin:0 4mm 1.2mm 0;font-weight:600;font-size:8.8pt}.tg::before{content:"";display:inline-block;width:2mm;height:2mm;background:var(--acc);margin-right:1.4mm;vertical-align:.2mm}
+a{color:var(--acc)}.noprint{position:sticky;top:0;background:var(--ink);color:#fff;padding:10px;text-align:center;font:13px var(--mono);z-index:9}.noprint button{font:600 14px var(--body);padding:8px 18px;background:var(--acc);color:#fff;border:0;cursor:pointer;margin-left:10px}
+.ft{font:400 7.5pt var(--mono);color:var(--mut);border-top:1px solid var(--ink);margin-top:4mm;padding-top:1.6mm;display:flex;justify-content:space-between}
 @media print{.noprint{display:none}.pg{padding:0}}`;
   const ficha=p=>{const refs=[...p.refs.values()].sort((a,b)=>a.nome.localeCompare(b.nome));
     return `<section class="fx"><div class="hd"><small>Ficha do processo · ${p.num?(p.ad?'Processo administrativo':'Processo judicial'):'Agrupado pela pasta'} · ${esc(p.parte||'')}</small><h2>${esc(p.num||p.nome)}</h2></div>
@@ -713,10 +730,18 @@ ${p.ds.some(d=>d.ementa)?`<h3>Ementas</h3>${p.ds.filter(d=>d.ementa).map(d=>`<bl
 <h3>Peças em ordem cronológica</h3><table><tr><th>Data</th><th>Peça</th><th class="n">Págs.</th><th>Arquivo original</th></tr>${p.ds.map(d=>`<tr><td>${esc(br(d.data)||'—')}</td><td>${L(d,0,esc(d.tipo||'Documento'))}${d.img&&!d.ocr?' <span class="m">(imagem)</span>':''}</td><td class="n">${d.pags||''}</td><td class="m">${esc(d.cam)}</td></tr>`).join('')}</table>
 ${refs.length?`<h3>Referências citadas</h3><table><tr><th>Norma</th><th>Artigos</th><th>Onde aparece</th></tr>${refs.map(r=>`<tr><td>${lnkOk(r.url)?`<a href="${esc(r.url)}">${esc(r.nome)}</a>`:esc(r.nome)}</td><td class="m">${esc([...r.arts].join(' · '))}</td><td>${r.oc.map(o=>esc(o.d.tipo||'Peça')+': '+pgL(o.d,o.pags,6)).join(' · ')}</td></tr>`).join('')}</table>`:''}
 </section>`};
-  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Relatório de processos ${hj}</title><style>${css}</style></head><body>
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Relatório de processos ${hj}</title><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"><style>${css}</style></head><body>
 <div class="noprint">Para guardar em PDF: <button onclick="print()">Imprimir / salvar PDF</button></div>
 <div class="pg">
-<section class="capa"><div><div class="m">Relatório de processos</div><div class="t">Panorama dos processos<br>e referências</div><div class="s">${nP} processos · ${nCl} cliente${nCl!==1?'s':''} · ${res.docs.length} peças analisadas</div></div><div class="f">Gerado em ${hj} pelo Organizador de processos. Leitura automática por regras, sem inteligência artificial: confira números, prazos e valores nas peças indicadas.</div></section>
+<section class="capa"><div class="brand"><i></i><b>ORGANIZADOR DE PROCESSOS</b><span>RELATÓRIO GERAL · ${hj}</span></div><div class="ci"><div class="t">Panorama dos <em>processos</em></div><div class="s">${nP} processos · ${nCl} cliente${nCl!==1?'s':''} · ${res.docs.length} peças analisadas · ${res.glob.size} normas citadas</div><figure><svg viewBox="0 0 360 260" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M40 70h80l14 14h170v150H40z" fill="#fff"/><path d="M40 98h264" />
+<g transform="translate(70 40) rotate(-6)"><rect width="120" height="150" fill="#fff"/><path d="M14 22h70M14 36h92M14 48h86M14 60h92M14 72h60"/><path d="M14 96h50" stroke="#0f4d34" stroke-width="2.4"/><path d="M14 108h88M14 120h80"/><rect x="74" y="124" width="34" height="16" stroke="#c2410c"/></g>
+<g transform="translate(150 30) rotate(5)"><rect width="120" height="150" fill="#fff"/><path d="M14 20h56" stroke-width="2.4"/><path d="M14 36h92M14 48h92M14 60h70M14 80h92M14 92h84M14 104h92M14 116h50"/><path d="M96 0v26l7-6 7 6V0" fill="#0f4d34" stroke="#0f4d34"/></g>
+<path d="M40 120h264v114H40z" fill="#eef2ef"/><path d="M40 120h264" />
+<path d="M62 150h40M62 162h28" stroke="#0f4d34" stroke-width="2.4"/>
+<g transform="translate(232 138)"><path d="M28 0v60M8 60h40M28 8h-24M28 8h24"/><path d="M4 8l-8 22h16zM52 8l-8 22h16z"/><path d="M-4 30a8 4 0 0 0 16 0M44 30a8 4 0 0 0 16 0"/></g>
+<path d="M30 244h310" stroke-dasharray="2 5"/>
+</svg><figcaption>Cada informação deste relatório aponta a peça e a página de onde saiu.</figcaption></figure></div><div class="f"><span>Leitura automática por regras · conferir nas peças</span><span>${hj}</span></div></section>
 
 <section class="sec"><h2>1. Resumo executivo</h2>
 <p class="man">${nP} processo${nP!==1?'s':''}${nCl?` de ${nCl} cliente${nCl>1?'s':''}`:''}${tot?`, <em>${brlC(tot)}</em> em discussão`:''}${als.length?` e <i>${als.length} prazo${als.length>1?'s':''} para conferir</i>`:''}.</p>
@@ -729,7 +754,7 @@ ${als.length?`<section class="sec c"><h2>2. Prazos e pontos de atenção</h2><p 
 
 <section class="sec"><h2>${als.length?3:2}. Por cliente</h2>${[...cli].map(([c,ps])=>{const v=ps.reduce((a,p)=>a+(p.valor?p.valor.v:0),0);const ts=new Map();ps.forEach(p=>p.teses.forEach((o,n)=>ts.set(n,(ts.get(n)||0)+1)));return `<div class="cl"><h3 style="margin:0 0 4pt">${esc(c)}</h3><p class="m" style="margin:0 0 6pt">${ps.length} processo${ps.length>1?'s':''} · ${v?brlC(v)+' em discussão':'sem valor identificado'}</p><table><tr><th>Processo</th><th>Fase</th><th class="n">Valor</th><th>Período</th></tr>${ps.map(p=>`<tr><td>${esc(p.num||p.nome)}</td><td>${esc(fase(p))}</td><td class="n">${p.valor?brlC(p.valor.v):'—'}</td><td>${esc(per(p))}</td></tr>`).join('')}</table>${ts.size?[...ts].sort((a,b)=>b[1]-a[1]).map(([n])=>`<span class="tg">${esc(n)}</span>`).join(''):''}</div>`}).join('')}</section>
 
-${usadas.length?`<section class="sec c"><h2>${als.length?4:3}. Mapa de teses</h2><p class="m">Número de páginas em que cada tese aparece em cada processo.</p><table class="mt"><tr><th style="width:auto"></th>${usadas.map(n=>`<th><div>${esc(n)}</div></th>`).join('')}</tr>${P.map(p=>`<tr><td class="nm">${esc(p.num||'Sem número')}</td>${usadas.map(n=>{const o=p.teses.get(n);if(!o)return '<td class="n0"></td>';const k=o.reduce((a,x)=>a+x.pags.length,0);return `<td style="background:${cor(k)}">${k}</td>`}).join('')}</tr>`).join('')}</table></section>`:''}
+${usadas.length?`<section class="sec c" style="break-inside:avoid"><h2>${als.length?4:3}. Mapa de teses</h2><p class="m">Número de páginas em que cada tese aparece em cada processo.</p><table class="mt"><tr><th style="width:auto"></th>${usadas.map(n=>`<th><div>${esc(n)}</div></th>`).join('')}</tr>${P.map(p=>`<tr><td class="nm">${esc(p.num||'Sem número')}</td>${usadas.map(n=>{const o=p.teses.get(n);if(!o)return '<td class="n0"></td>';const k=o.reduce((a,x)=>a+x.pags.length,0);return `<td style="background:${cor(k)}">${k}</td>`}).join('')}</tr>`).join('')}</table></section>`:''}
 
 ${P.map(ficha).join('')}
 
